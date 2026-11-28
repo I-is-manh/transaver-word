@@ -358,6 +358,11 @@ export function Heatmap({
     if ((c === 0 || addDays(start, (c - 1) * 7).slice(5, 7) !== m) && c <= weeks - 3)
       months.push({ col: c, text: `Th${Number(m)}` });
   });
+  // Nhãn "Th12" rộng khoảng 3 cột: nhãn nào cách nhãn sau dưới 3 cột (thường là tháng lẻ đầu hàng)
+  // thì bỏ, để hai nhãn không chồng lên nhau
+  for (let i = months.length - 2; i >= 0; i--) {
+    if (months[i + 1]!.col - months[i]!.col < 3) months.splice(i, 1);
+  }
   const width = LEFT + weeks * (CELL + GAP);
   const height = TOP + 7 * (CELL + GAP);
   const active = days.filter((d) => d.reviews_count > 0).length;

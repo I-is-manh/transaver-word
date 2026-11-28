@@ -44,7 +44,7 @@ export interface MockDictEntry {
   meanings: { part_of_speech: string; definition: string; example: string | null }[];
 }
 
-export type MockWord = Omit<Word, 'deck_ids' | 'saved_date'> & {
+export type MockWord = Omit<Word, 'deck_ids' | 'saved_date' | 'latest_context'> & {
   user_id: number;
   stability: number;
   last_review_at: string | null;
@@ -124,9 +124,15 @@ export interface MockState {
   decks: { id: number; user_id: number; name: string; color: string | null; created_at: string }[];
   deckWords: { deck_id: number; word_id: number }[];
   earned: Record<number, Record<string, string>>;
+  /** Điểm học còn lại (mục 6.5) */
+  points?: Record<number, number>;
+  /** Theme premium đã mở khóa */
+  unlocks?: Record<number, string[]>;
+  /** Khóa dịp đã xem lời chào */
+  seenGreetings?: Record<number, string[]>;
 }
 
-const KEY = 'tv.mock.db.v5';
+const KEY = 'tv.mock.db.v6';
 
 export const HARD_LAPSES = 3;
 export const FREEZE_EVERY_DAYS = 7;
@@ -282,6 +288,10 @@ export const DEFAULT_SETTINGS = (timezone: string): Settings => ({
   card_display: { phonetic: true, english_definition: false, context_sentence: true },
   weekly_report: true,
   appearance: 'system',
+  theme: 'teal',
+  motion: true,
+  seasonal_theme: true,
+  auto_pronounce: 'off',
 });
 
 // ---------------------------------------------------------------- thời gian
@@ -432,6 +442,7 @@ export function streakView(state: MockState, userId: number): Streak {
     freezes_available: freezes,
     last_active_date: s.last_active_date,
     today_done: s.last_active_date === today,
+    points_balance: state.points?.[userId] ?? 0,
   };
 }
 
@@ -473,6 +484,14 @@ export function touchStreak(state: MockState, userId: number): { comeback: boole
   }
   s.longest = Math.max(s.longest, s.current);
   s.last_active_date = today;
+  // Điểm học (contract 6.5): +1 cho ngày được tính vào streak, thưởng thêm ở mốc 7/30/100
+  const pts = (state.points ??= {});
+  pts[userId] =
+    (pts[userId] ?? 0) +
+    1 +
+    (s.current === 7 ? 5 : 0) +
+    (s.current === 30 ? 15 : 0) +
+    (s.current === 100 ? 50 : 0);
   return { comeback };
 }
 
@@ -861,6 +880,10 @@ function seed(): MockState {
     last_active_date: addDays(today, -1),
     since_freeze: 5,
   };
+  // Điểm học: đủ mở vài theme, chưa đủ mở theme đắt nhất (thử giao diện mở khóa)
+  state.points = { [demo.id]: 65 };
+  state.unlocks = { [demo.id]: [] };
+  state.seenGreetings = {};
   state.earned[demo.id] = {
     first_save: toIso(new Date(Date.now() - 58 * DAY)),
     first_review: toIso(new Date(Date.now() - 57 * DAY)),
@@ -965,12 +988,28 @@ export function publicWord(state: MockState, w: MockWord): Word {
     is_mastered: w.is_mastered,
     lapses: w.lapses,
     contexts_count: w.contexts_count,
+    latest_context: latestContextOf(state, w.id),
     deck_ids: state.deckWords.filter((d) => d.word_id === w.id).map((d) => d.deck_id),
     created_at: w.created_at,
     updated_at: w.updated_at,
     deleted_at: w.deleted_at,
     saved_date: localDate(userTz(state, w.user_id), new Date(w.created_at)),
   };
+}
+
+/** v0.24: ngữ cảnh mới nhất của từ (theo created_at, rồi id) */
+function latestContextOf(state: MockState, wordId: number): Context | null {
+  let best: MockContext | null = null;
+  for (const c of state.contexts) {
+    if (c.word_id !== wordId) continue;
+    if (
+      !best ||
+      c.created_at > best.created_at ||
+      (c.created_at === best.created_at && c.id > best.id)
+    )
+      best = c;
+  }
+  return best ? publicContext(best) : null;
 }
 
 export function publicContext(c: MockContext): Context {

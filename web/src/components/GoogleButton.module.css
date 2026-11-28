@@ -8,7 +8,7 @@
   padding: 0 var(--space-5);
   border-radius: var(--radius-md);
   border: 1px solid var(--line-strong);
-  background: var(--surface-1);
+  background: var(--sheet);
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;

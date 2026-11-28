@@ -14,8 +14,11 @@ import type {
   Paginated,
   ProgressPoint,
   Role,
+  SeasonEvent,
   Settings,
+  SettingsResponse,
   StartSessionRequest,
+  ThemeItem,
   StartSessionResponse,
   StatsSummary,
   Today,
@@ -35,9 +38,9 @@ export const reviewApi = {
 
 /** Mục 6 */
 export const settingsApi = {
-  get: () => apiRequest<{ settings: Settings }>('/settings'),
+  get: () => apiRequest<SettingsResponse>('/settings'),
   update: (body: Partial<Settings>) =>
-    apiRequest<{ settings: Settings }>('/settings', { method: 'PATCH', body }),
+    apiRequest<SettingsResponse>('/settings', { method: 'PATCH', body }),
   onboarding: (body: OnboardingRequest) =>
     apiRequest<{ user: User; settings: Settings }>('/onboarding', { method: 'POST', body }),
   today: () => apiRequest<Today>('/today'),
@@ -94,4 +97,17 @@ export const adminApi = {
 /** Mục 9.1 */
 export const impersonationApi = {
   stop: () => apiRequest<void>('/impersonation/stop', { method: 'POST' }),
+};
+
+/** Mục 6.5 */
+export const themesApi = {
+  list: () => apiRequest<{ themes: ThemeItem[]; points_balance: number }>('/themes'),
+  unlock: (id: string) =>
+    apiRequest<{ themes: ThemeItem[]; points_balance: number }>(`/themes/${id}/unlock`, {
+      method: 'POST',
+    }),
+  /** Công khai: lịch dịp năm nay và năm sau */
+  seasons: () => apiRequest<{ events: SeasonEvent[] }>('/seasons'),
+  greetingSeen: (key: string) =>
+    apiRequest<void>(`/seasons/${key}/greeting-seen`, { method: 'POST' }),
 };

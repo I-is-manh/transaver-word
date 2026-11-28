@@ -13,8 +13,9 @@
   if (window.__transaverHighlightLoaded) return;
   window.__transaverHighlightLoaded = true;
   if (!globalThis.CSS || !CSS.highlights || typeof Highlight === 'undefined') return;
-  // Không gạch chân trên chính web app Transaver (danh sách từ đã hiển thị ở đó)
-  if (document.querySelector('meta[name="transaver-web-app"]')) return;
+  // Không gạch chân trên chính web app Transaver (FE-25): so origin với WEB_APP_URL hoặc thẻ meta
+  if (globalThis.TV_IS_WEB_APP ? globalThis.TV_IS_WEB_APP() : document.querySelector('meta[name="transaver-web-app"]'))
+    return;
 
   const TV = globalThis.TV;
   const HL_KEY = 'tvHighlight';
@@ -33,31 +34,74 @@
   let matches = [];
   const nodeMatches = new WeakMap(); // Text → [{ start, end, word, range }]
 
-  // Màu accent của theme Teal (themes.css): gạch chân nhẹ, không đổi màu chữ của trang.
+  // Gạch chân nhẹ bằng màu accent của theme (không đổi màu chữ của trang). ::highlight nằm ở
+  // document của trang nên không đọc được biến CSS của extension: lấy giá trị --accent từ một phần tử
+  // dò ẩn trong shadow root có themes.css (sáng và tối), rồi ghi thành CSS.
   const style = document.createElement('style');
   style.id = 'transaver-word-highlight';
-  // Màu gạch chân theo lựa chọn sáng/tối (contract mục 6.4): system → theo hệ điều hành
-  function highlightCss(appearance) {
-    const base = `::highlight(${HL_NAME}) { text-decoration: underline 2px #F2A516; text-underline-offset: 3px; }`;
-    const dark = `::highlight(${HL_NAME}) { text-decoration-color: #F7B73A; }`;
+  let probe = null;
+  let lastAppearance = 'system';
+
+  function accentColors() {
+    if (!probe) {
+      const host = document.createElement('transaver-word-probe');
+      host.style.cssText = 'all: initial; display: none;';
+      const shadow = host.attachShadow({ mode: 'closed' });
+      const css = document.createElement('style');
+      const light = document.createElement('i');
+      const dark = document.createElement('i');
+      light.setAttribute('data-tv-mode', 'light');
+      dark.setAttribute('data-tv-mode', 'dark');
+      shadow.append(css, light, dark);
+      document.documentElement.appendChild(host);
+      probe = { css, light, dark, ready: TV.theme.css().then((t) => (css.textContent = t)) };
+    }
+    return probe.ready.then(() => TV.theme.get()).then((t) => {
+      probe.light.setAttribute('data-tv-theme', t.theme);
+      probe.dark.setAttribute('data-tv-theme', t.theme);
+      const v = (el) => getComputedStyle(el).getPropertyValue('--accent').trim();
+      return { light: v(probe.light), dark: v(probe.dark) };
+    });
+  }
+
+  function highlightCss(appearance, c) {
+    if (!c.light) return '';
+    // Vệt highlight mảnh dưới từ (brand-v2 mục 6): gạch dưới dày màu --mark (accent 50%, tối 38%),
+    // nằm sát dưới chân chữ nên không che chữ của trang
+    const mark = (color, pct) => `color-mix(in oklab, ${color} ${pct}%, transparent)`;
+    const base = `::highlight(${HL_NAME}) { text-decoration: underline 0.3em ${mark(c.light, 50)}; text-underline-offset: -0.12em; text-decoration-skip-ink: none; }`;
+    const dark = `::highlight(${HL_NAME}) { text-decoration-color: ${mark(c.dark || c.light, 38)}; }`;
     if (appearance === 'light') return base;
     if (appearance === 'dark') return base + dark;
     return `${base} @media (prefers-color-scheme: dark) { ${dark} }`;
   }
-  style.textContent = highlightCss('system');
-  TV.appearance.get().then((v) => (style.textContent = highlightCss(v)));
+
+  function renderHighlightCss() {
+    if (!style.isConnected) return; // chỉ dò màu khi trang thật sự có từ được tô
+    accentColors()
+      .then((c) => (style.textContent = highlightCss(lastAppearance, c)))
+      .catch(() => {});
+  }
+
+  TV.appearance.get().then((v) => {
+    lastAppearance = v;
+    renderHighlightCss();
+  });
   TV.appearance.watch((v) => {
-    style.textContent = highlightCss(v);
-    if (card) TV.appearance.apply(card.host, v);
+    lastAppearance = v;
+    renderHighlightCss();
+    if (card) TV.appearance.apply(card.root, v);
+  });
+  TV.theme.watch((t) => {
+    renderHighlightCss();
+    if (card) TV.theme.apply(card.root, t);
   });
 
   // ---------- dữ liệu ----------
 
   async function load() {
-    const [settings, stored] = await Promise.all([
-      TV.getSettings(),
-      chrome.storage.local.get(HL_KEY),
-    ]);
+    const [settings, stored] = await Promise.all([TV.getSettings(), TV.storageGet('local', HL_KEY)]);
+    if (!stored) return; // extension vừa tải lại: không gạch chân
     enabled = settings.highlight !== false;
     words = (stored[HL_KEY] && stored[HL_KEY].words) || [];
     buildRegex();
@@ -100,7 +144,10 @@
     CSS.highlights.delete(HL_NAME);
     matches = [];
     if (!enabled || !regex || !document.body) return;
-    if (!style.isConnected) (document.head || document.documentElement).appendChild(style);
+    if (!style.isConnected) {
+      (document.head || document.documentElement).appendChild(style);
+      renderHighlightCss();
+    }
 
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
@@ -140,6 +187,7 @@
 
   const observer = new MutationObserver((records) => {
     if (!enabled || !regex) return;
+    if (!TV.check()) return; // extension vừa tải lại: TV.onDead dọn dẹp
     // Bỏ qua thay đổi do chính extension (khung dịch, thẻ gợi ý)
     if (records.every((r) => r.target.closest && r.target.closest('transaver-word, transaver-word-hl'))) return;
     scheduleScan();
@@ -155,37 +203,33 @@
 
   function ensureCard() {
     if (card) return card;
+    TV.theme.loadFonts(); // FontFace qua background (FE-26)
     const host = document.createElement('transaver-word-hl');
     host.style.cssText = 'all: initial; position: absolute; top: 0; left: 0; z-index: 2147483646;';
     const shadow = host.attachShadow({ mode: 'closed' });
     const css = document.createElement('style');
     css.textContent = `
-      :host { all: initial;
-        --brand: #0F6E66; --brand-strong: #0B5650; --brand-tint: #E3F3F0; --on-brand: #FFFFFF;
-        --ink: #14201F; --ink-muted: #56645F; --surface-1: #FFFFFF; --line: #D9E2DF; --accent: #F2A516;
-        --font-body: "TW Body", "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif; }
-      @media (prefers-color-scheme: dark) { :host(:not([data-tv-mode="light"])) {
-        --brand: #3CC4B4; --brand-strong: #6BD9CB; --brand-tint: #12302D; --on-brand: #0E1514;
-        --ink: #E8EFEE; --ink-muted: #9AAAA6; --surface-1: #162120; --line: #2A3836; --accent: #F7B73A; } }
-      :host([data-tv-mode="dark"]) {
-        --brand: #3CC4B4; --brand-strong: #6BD9CB; --brand-tint: #12302D; --on-brand: #0E1514;
-        --ink: #E8EFEE; --ink-muted: #9AAAA6; --surface-1: #162120; --line: #2A3836; --accent: #F7B73A; }
+      :host { all: initial; }
+      /* Màu từ themes.css theo data-tv-theme / data-tv-mode trên .root (contract mục 6.5) */
+      .root { display: contents; }
       [hidden] { display: none !important; }
-      .card { position: absolute; width: 240px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
-        font: 400 13px/18px var(--font-body); color: var(--ink); background: var(--surface-1);
-        border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 10px;
-        box-shadow: 0 10px 28px rgba(0,0,0,.18); }
+      /* Thẻ tự kiểm tra = mẩu cắt nhỏ (brand-v2): giấy --sheet, viền --rule, từ Fraunces */
+      .card { position: absolute; width: 240px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;
+        font: 400 13px/18px var(--font-body); color: var(--ink); background: var(--sheet);
+        border: 1px solid var(--rule); border-radius: 6px;
+        box-shadow: 0 1px 0 var(--rule-2), 0 18px 30px -16px var(--shadow); }
       .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-      .word { font-weight: 600; font-size: 15px; }
-      .close { align-self: auto; width: 24px; height: 24px; padding: 0; margin: -4px -6px 0 0;
+      .word { font: 600 18px/1.2 var(--font-display); }
+      .close { align-self: auto; width: 24px; height: 24px; padding: 0; margin: -4px -6px 0 0; box-shadow: none;
         display: inline-flex; align-items: center; justify-content: center; font: 400 18px/1 var(--font-body);
         background: transparent; color: var(--ink-muted); border-radius: 6px; }
-      .close:hover { background: var(--brand-tint); color: var(--ink); }
-      .ask { color: var(--ink-muted); }
-      .meaning { font-weight: 500; font-size: 14px; }
-      button { align-self: flex-start; height: 30px; padding: 0 12px; font: 600 13px/1 var(--font-body);
-        border: none; border-radius: 8px; background: var(--brand); color: var(--on-brand); cursor: pointer; }
-      button:hover { background: var(--brand-strong); }
+      .close:hover { background: var(--paper-2); color: var(--ink); }
+      .ask { color: var(--ink-2); }
+      .meaning { font-weight: 500; font-size: 14px; padding-top: 6px; border-top: 1px dashed var(--rule-2); }
+      button { align-self: flex-start; height: 32px; padding: 0 12px; margin-bottom: 4px; font: 600 13px/1 var(--font-body);
+        border: none; border-radius: 10px; background: var(--brand); color: var(--on-brand); cursor: pointer;
+        box-shadow: 0 4px 0 var(--brand-strong); }
+      button:hover { background: var(--brand); }
       button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }`;
     const box = document.createElement('div');
     box.className = 'card';
@@ -218,10 +262,21 @@
     head.className = 'head';
     head.append(word, close);
     box.append(head, ask, meaning, reveal);
-    shadow.append(css, box);
-    TV.appearance.get().then((v) => TV.appearance.apply(host, v));
+    const themeCss = document.createElement('style');
+    const root = document.createElement('div');
+    root.className = 'root';
+    root.setAttribute('data-tv-theme', TV.theme.DEFAULT);
+    root.append(box);
+    host.style.visibility = 'hidden';
+    TV.theme.css().then((text) => {
+      themeCss.textContent = text;
+      host.style.visibility = '';
+    });
+    shadow.append(themeCss, css, root);
+    TV.appearance.get().then((v) => TV.appearance.apply(root, v));
+    TV.theme.get().then((t) => TV.theme.apply(root, t));
     (document.body || document.documentElement).appendChild(host);
-    card = { host, box, word, ask, meaning, reveal };
+    card = { host, root, box, word, ask, meaning, reveal };
     return card;
   }
 
@@ -285,11 +340,14 @@
     return m;
   }
 
+  // Listener trên trang gắn với life.signal để gỡ hết khi mất ngữ cảnh extension (FE-27)
+  const life = new AbortController();
   let rafPending = false;
   window.addEventListener(
     'mousemove',
     (e) => {
       if (!enabled || !matches.length || rafPending) return;
+      if (!TV.check()) return;
       if (card && e.composedPath().includes(card.host)) return;
       rafPending = true;
       requestAnimationFrame(() => {
@@ -304,7 +362,7 @@
         }
       });
     },
-    { passive: true, capture: true },
+    { passive: true, capture: true, signal: life.signal },
   );
   // Đóng thẻ: nút ×, nhấn Esc, hoặc bấm ra ngoài thẻ (thẻ bám theo từ khi cuộn trang)
   document.addEventListener(
@@ -312,13 +370,35 @@
     (e) => {
       if (card && !e.composedPath().includes(card.host)) hideCard();
     },
-    true,
+    { capture: true, signal: life.signal },
   );
-  document.addEventListener('keydown', (e) => e.key === 'Escape' && hideCard(), true);
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && hideCard(), {
+    capture: true,
+    signal: life.signal,
+  });
 
   // ---------- khởi động ----------
 
-  chrome.storage.onChanged.addListener((changes, area) => {
+  // Mất ngữ cảnh extension (tải lại / cập nhật khi tab còn mở): dừng quét, gỡ gạch chân, thẻ, listener
+  TV.onDead(() => {
+    life.abort();
+    observer.disconnect();
+    clearTimeout(scanTimer);
+    clearTimeout(showTimer);
+    enabled = false;
+    matches = [];
+    try {
+      CSS.highlights.delete(HL_NAME);
+    } catch (_) {
+      // trình duyệt cũ: bỏ qua
+    }
+    style.remove();
+    if (probe) probe.css.getRootNode().host?.remove();
+    if (card) card.host.remove();
+    card = null;
+  });
+
+  TV.onStorageChanged((changes, area) => {
     if (area === 'local' && changes[HL_KEY]) {
       words = (changes[HL_KEY].newValue && changes[HL_KEY].newValue.words) || [];
       buildRegex();
@@ -335,6 +415,7 @@
   });
 
   load().then(() => {
-    if (document.body) observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    if (TV.alive() && document.body)
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   });
 })();

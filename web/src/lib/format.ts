@@ -69,3 +69,28 @@ export const POS_VI: Record<string, string> = {
 };
 
 export const posLabel = (pos: string | null) => (pos ? (POS_VI[pos] ?? pos) : '');
+
+/** "2 giờ trước", "hôm qua", "5 ngày trước", "3 tháng trước" (dòng nguồn của mẩu cắt). */
+export function formatAgo(iso: string, now = new Date()): string {
+  const then = new Date(iso);
+  const sec = Math.max(0, (now.getTime() - then.getTime()) / 1000);
+  if (sec < 60) return 'vừa xong';
+  if (sec < 3600) return `${Math.floor(sec / 60)} phút trước`;
+  const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((startOf(now) - startOf(then)) / 86400000);
+  if (days <= 0) return `${Math.floor(sec / 3600)} giờ trước`;
+  if (days === 1) return 'hôm qua';
+  if (days < 30) return `${days} ngày trước`;
+  if (days < 365) return `${Math.round(days / 30)} tháng trước`;
+  return `${Math.round(days / 365)} năm trước`;
+}
+
+/** Tên miền nguồn từ page_url, bỏ "www." ("https://www.bbc.com/a" → "bbc.com"); null nếu không đọc được. */
+export function domainOf(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).hostname.replace(/^www\./, '') || null;
+  } catch {
+    return null;
+  }
+}

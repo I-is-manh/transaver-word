@@ -35,10 +35,10 @@ export function PrivacyPage() {
 
         <h2>Extension làm gì với trang web bạn đọc</h2>
         <ul>
-          <li>Chỉ đọc đoạn bạn bôi đen, và chỉ khi bạn bấm icon dịch.</li>
           <li>
-            Đoạn đó được gửi tới dịch vụ dịch MyMemory để lấy bản dịch. Chỉ khi bạn bấm{' '}
-            <strong>Lưu</strong>, từ và câu chứa từ mới được gửi về máy chủ Transaver.
+            Khi bạn bôi đen văn bản trên trang, extension gửi đoạn chọn tới MyMemory nếu chưa có
+            bản dịch trong cache. Yêu cầu dịch có thể được gửi trước khi bạn bấm icon để mở khung.
+            Chỉ khi bạn bấm <strong>Lưu</strong>, từ và câu chứa từ mới được gửi về máy chủ Transaver.
           </li>
           <li>
             Danh sách từ đang học được lưu ngay trong trình duyệt để gạch chân khi bạn đọc. Việc so

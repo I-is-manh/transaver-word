@@ -6,7 +6,7 @@
   margin-bottom: var(--space-5);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   background: var(--accent-tint);
   color: var(--ink);
   font-size: 14px;

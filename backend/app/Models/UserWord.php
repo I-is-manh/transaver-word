@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /** Một từ trong kho của một người. Xóa mềm = thùng rác. */
@@ -67,6 +68,12 @@ class UserWord extends Model
     public function contexts(): HasMany
     {
         return $this->hasMany(WordContext::class);
+    }
+
+    /** Ngữ cảnh lưu gần nhất: created_at lớn nhất, trùng thì id lớn nhất (contract mục 3.1, v0.24). */
+    public function latestContext(): HasOne
+    {
+        return $this->hasOne(WordContext::class)->latestOfMany(['created_at', 'id']);
     }
 
     public function decks(): BelongsToMany

@@ -10,7 +10,7 @@
   grid-template-columns: 260px 1fr;
   gap: var(--space-4);
   padding: var(--space-3) 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
   align-items: start;
 }
 .row:first-of-type {
@@ -51,7 +51,7 @@
   padding: 0 var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--line-strong);
-  background: var(--surface-1);
+  background: var(--sheet);
   color: var(--ink);
 }
 .number {
@@ -85,8 +85,46 @@
 }
 
 .panelHint {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-4);
   color: var(--ink-muted);
+}
+
+/* Mục Giao diện: các nhóm có tiêu đề nhỏ, cách nhau space-5 và một đường kẻ */
+/* Danh sách ô chọn xếp dọc, cách đều; dòng ghi chú cuối panel tách khỏi danh sách */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.stack .check {
+  margin: 0;
+}
+.panelFoot {
+  margin: var(--space-4) 0 0;
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.groups > * + * {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--rule);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.groupTitle {
+  margin: 0;
+  /* nhãn nhỏ viết hoa (kicker v2) */
+  font: 600 12px/18px var(--font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 
 .grid2,
@@ -106,7 +144,7 @@
   gap: var(--space-3);
   align-items: flex-start;
   padding: var(--space-3);
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-md);
   cursor: pointer;
 }
@@ -123,7 +161,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-top: var(--space-3);
+  margin-top: var(--space-4);
   font-size: 14px;
 }
 .range input {
@@ -146,8 +184,8 @@
   justify-content: flex-end;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  background: var(--surface-1);
-  border: 1px solid var(--line);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
   box-shadow: 0 6px 20px color-mix(in srgb, var(--ink) 10%, transparent);
 }

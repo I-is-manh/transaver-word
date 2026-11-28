@@ -18,7 +18,10 @@ use Illuminate\Support\Facades\DB;
  */
 class ProgressService
 {
-    public function __construct(private readonly DailyActivityRecorder $activity) {}
+    public function __construct(
+        private readonly DailyActivityRecorder $activity,
+        private readonly PointsService $points,
+    ) {}
 
     public function today(User $user): string
     {
@@ -109,10 +112,11 @@ class ProgressService
             'freezes_available' => (int) $progress->freezes_available,
             'last_active_date' => $progress->last_active_date?->toDateString(),
             'today_done' => $progress->last_active_date?->toDateString() === $today,
+            'points_balance' => (int) $progress->points_balance,
         ];
     }
 
-    /** Gọi khi có lượt ôn đầu tiên trong ngày. */
+    /** Gọi khi có lượt ôn đầu tiên trong ngày (trong transaction ghi lượt ôn). Cộng điểm học cùng lúc. */
     public function recordStudyDay(User $user): UserProgress
     {
         $progress = $this->refreshStreak($user);
@@ -132,6 +136,9 @@ class ProgressService
         }
 
         $progress->save();
+
+        $this->points->awardStudyDay($user->id, $today, (int) $progress->current_streak);
+        $progress->refresh();
 
         return $progress;
     }

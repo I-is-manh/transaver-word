@@ -113,8 +113,10 @@ class DemoDataSeeder extends Seeder
             DB::table('daily_activity')->where('user_id', $user->id)->delete();
             DB::table('user_achievements')->where('user_id', $user->id)->delete();
             DB::table('notification_logs')->where('user_id', $user->id)->delete();
+            DB::table('streak_point_ledger')->where('user_id', $user->id)->delete();
+            DB::table('user_theme_unlocks')->where('user_id', $user->id)->delete();
             DB::table('user_progress')->where('user_id', $user->id)
-                ->update(['current_streak' => 0, 'longest_streak' => 0, 'last_active_date' => null, 'freezes_available' => 0, 'total_xp' => 0]);
+                ->update(['current_streak' => 0, 'longest_streak' => 0, 'last_active_date' => null, 'freezes_available' => 0, 'total_xp' => 0, 'points_balance' => 0]);
         });
     }
 

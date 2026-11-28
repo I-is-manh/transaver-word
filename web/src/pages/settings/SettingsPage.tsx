@@ -7,6 +7,7 @@ import type { ExerciseType, ReminderChannel, Settings } from '@/api/types';
 import { useAuth } from '@/auth/authContext';
 import { clearToken } from '@/auth/tokenStorage';
 import { AppearanceSwitcher } from '@/components/AppearanceSwitcher';
+import { ThemeSection } from './ThemeSection';
 import { Button } from '@/components/Button';
 import { TextField } from '@/components/TextField';
 import { useToast } from '@/components/toastContext';
@@ -52,22 +53,35 @@ export function SettingsPage() {
   const toast = useToast();
   const settings = useQuery({
     queryKey: qk.settings,
-    queryFn: () => settingsApi.get().then((r) => r.settings),
+    queryFn: settingsApi.get,
+    select: (r) => r.settings,
   });
   const [form, setForm] = useState<Settings | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const zones = useMemo(timezones, []);
 
   useEffect(() => {
-    // Giao diện được lưu ngay (không qua nút Lưu): chỉ đồng bộ trường đó, giữ thay đổi chưa lưu khác
-    if (settings.data)
-      setForm((prev) => (prev ? { ...prev, appearance: settings.data.appearance } : settings.data));
+    // Giao diện, theme, hiệu ứng, theme dịp được lưu ngay (không qua nút Lưu): chỉ đồng bộ các
+    // trường đó, giữ thay đổi chưa lưu khác
+    const d = settings.data;
+    if (d)
+      setForm((prev) =>
+        prev
+          ? {
+              ...prev,
+              appearance: d.appearance,
+              theme: d.theme,
+              motion: d.motion,
+              seasonal_theme: d.seasonal_theme,
+            }
+          : d,
+      );
   }, [settings.data]);
 
   const save = useMutation({
     mutationFn: (patch: Partial<Settings>) => settingsApi.update(patch),
-    onSuccess: ({ settings: s }) => {
-      qc.setQueryData(qk.settings, s);
+    onSuccess: (res) => {
+      qc.setQueryData(qk.settings, res);
       void qc.invalidateQueries({ queryKey: qk.stats });
       setErrors({});
       toast.show({ tone: 'success', message: 'Đã lưu cài đặt.' });
@@ -290,30 +304,40 @@ export function SettingsPage() {
 
         <Panel title="Giao diện">
           <p className={styles.panelHint}>
-            Chọn sáng, tối hoặc theo hệ điều hành. Áp dụng ngay, đồng bộ với extension và các máy
-            khác.
+            Chọn sáng, tối hoặc theo hệ điều hành và theme màu. Áp dụng ngay, đồng bộ với extension
+            và các máy khác.
           </p>
-          <AppearanceSwitcher showLabels />
+          <div className={styles.groups}>
+            <section className={styles.group} aria-labelledby="mode-heading">
+              <h3 id="mode-heading" className={styles.groupTitle}>
+                Chế độ sáng/tối
+              </h3>
+              <AppearanceSwitcher showLabels />
+            </section>
+            <ThemeSection />
+          </div>
         </Panel>
 
         <Panel title="Báo cáo và quyền riêng tư">
-          <label className={styles.check}>
-            <input
-              type="checkbox"
-              checked={form.weekly_report}
-              onChange={(e) => set('weekly_report', e.target.checked)}
-            />
-            Gửi báo cáo tuần qua email (sáng thứ Hai)
-          </label>
-          <label className={styles.check}>
-            <input
-              type="checkbox"
-              checked={form.save_page_url}
-              onChange={(e) => set('save_page_url', e.target.checked)}
-            />
-            Lưu link và tiêu đề trang web khi lưu từ
-          </label>
-          <p className={styles.panelHint}>
+          <div className={styles.stack}>
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={form.weekly_report}
+                onChange={(e) => set('weekly_report', e.target.checked)}
+              />
+              Gửi báo cáo tuần qua email (sáng thứ Hai)
+            </label>
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={form.save_page_url}
+                onChange={(e) => set('save_page_url', e.target.checked)}
+              />
+              Lưu link và tiêu đề trang web khi lưu từ
+            </label>
+          </div>
+          <p className={`${styles.panelHint} ${styles.panelFoot}`}>
             Đọc <Link to="/privacy">Chính sách quyền riêng tư</Link> để biết app lưu những gì.
           </p>
         </Panel>

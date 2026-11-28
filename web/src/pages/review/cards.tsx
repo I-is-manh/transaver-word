@@ -3,34 +3,72 @@ import { useQuery } from '@tanstack/react-query';
 import type { Card, CardDisplay, Rating } from '@/api/types';
 import { dictionaryApi } from '@/api/words';
 import { Icon } from '@/components/Icon';
-import { MarkedSentence } from '@/components/MarkedSentence';
+import { HighlightedSentence } from '@/components/notebook';
+import { useTheme } from '@/components/themeContext';
+import { effects } from '@/lib/effects';
 import { sentenceIsWord } from '@/lib/sentence';
 import { formatInterval, posLabel } from '@/lib/format';
-import { speakWord } from '@/lib/speech';
+import { speakText, speakWord, useSpeechSupport } from '@/lib/speech';
 import styles from './Review.module.css';
 
 import type { Outcome } from './reviewUtils';
 
-const RATING_LABEL: Record<Rating, string> = { 1: 'Quên', 2: 'Khó', 3: 'Được', 4: 'Dễ' };
+const RATING_LABEL: Record<Rating, string> = { 1: 'Quên', 2: 'Khó', 3: 'Trung bình', 4: 'Dễ' };
+const RATING_HINT: Record<Rating, string> = {
+  1: 'Không nhớ ra',
+  2: 'Nhớ ra nhưng phải nghĩ lâu',
+  3: 'Nhớ ra bình thường',
+  4: 'Nhớ ngay, không cần nghĩ',
+};
 
-function AudioButton({ card, big = false }: { card: Card; big?: boolean }) {
+/**
+ * Nút phát âm từ của thẻ. Máy không có giọng đọc cho ngôn ngữ đó và từ không có audio_url thì nút
+ * mờ, tooltip ghi lý do (aria-disabled để tooltip vẫn hiện khi rê chuột).
+ */
+export function AudioButton({ card, size = 'md' }: { card: Card; size?: 'sm' | 'md' | 'lg' }) {
+  const support = useSpeechSupport(card.word);
+  const off = !support.available;
+  const cls = size === 'lg' ? styles.audioBig : size === 'sm' ? styles.audioSmall : styles.audio;
   return (
     <button
       type="button"
-      className={big ? styles.audioBig : styles.audio}
+      className={[cls, off ? styles.audioOff : ''].filter(Boolean).join(' ')}
       onClick={(e) => {
         e.stopPropagation();
-        speakWord(card.word);
+        if (!off) speakWord(card.word);
       }}
-      aria-label="Nghe phát âm"
-      title="Nghe phát âm"
+      aria-label={off ? `Nghe phát âm: ${support.reason}` : 'Nghe phát âm'}
+      aria-disabled={off || undefined}
+      aria-keyshortcuts="P"
+      title={support.reason ?? 'Nghe phát âm (phím P)'}
     >
-      <Icon name="audio" size={big ? 32 : 20} />
+      <Icon name="audio" size={size === 'lg' ? 32 : size === 'sm' ? 16 : 20} />
     </button>
   );
 }
 
-/** 4 nút đánh giá (flashcard) hoặc 3 nút Khó/Được/Dễ (sau khi trả lời đúng). */
+/** Nút loa nhỏ đọc câu ngữ cảnh bằng giọng đọc của máy */
+function SentenceAudio({ card, sentence }: { card: Card; sentence: string }) {
+  const support = useSpeechSupport(card.word, true);
+  const off = !support.available;
+  return (
+    <button
+      type="button"
+      className={[styles.audioSmall, off ? styles.audioOff : ''].filter(Boolean).join(' ')}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (!off) speakText(sentence, card.word.source_lang);
+      }}
+      aria-label={off ? `Đọc câu: ${support.reason}` : 'Đọc câu ngữ cảnh'}
+      aria-disabled={off || undefined}
+      title={support.reason ?? 'Đọc câu ngữ cảnh'}
+    >
+      <Icon name="audio" size={16} />
+    </button>
+  );
+}
+
+/** 4 nút đánh giá (flashcard) hoặc 3 nút Khó/Trung bình/Dễ (sau khi trả lời đúng). */
 export function RatingButtons({
   card,
   ratings,
@@ -54,6 +92,7 @@ export function RatingButtons({
           className={`${styles.rating} ${styles[`rating${r}`]}`}
           onClick={() => onRate(r)}
           aria-keyshortcuts={String(r)}
+          title={RATING_HINT[r]}
         >
           <span className={styles.ratingLabel}>
             {RATING_LABEL[r]} <kbd>{r}</kbd>
@@ -99,11 +138,16 @@ export function FlashcardView({
   cardRef: React.RefObject<HTMLDivElement>;
 }) {
   const w = card.word;
+  const { effects: set } = useTheme();
+  // Khoảnh khắc 3: hạt đi kèm kiểu lật của bộ hiệu ứng (chỉ sau khi lật, không lúc đang nghĩ)
+  useEffect(() => {
+    if (flipped && cardRef.current) effects()?.flipBurst(cardRef.current);
+  }, [flipped, cardRef]);
   return (
     <div
       ref={cardRef}
       className={`tv-card ${styles.flashcard} ${flipped ? 'is-flipped' : ''}`}
-      data-tv-flip="flip3d"
+      data-tv-flip={set.flip}
       role="button"
       tabIndex={0}
       aria-label={flipped ? `Mặt sau: ${w.meaning ?? ''}` : `Từ ${w.text}. Bấm để lật thẻ`}
@@ -117,30 +161,43 @@ export function FlashcardView({
     >
       <div className={`tv-card__face tv-card__front ${styles.face}`} aria-hidden={flipped}>
         <span className={styles.kind}>Thẻ ghi nhớ</span>
-        <p className={styles.word}>{w.text}</p>
-        {display.phonetic && w.phonetic && <p className={styles.phonetic}>{w.phonetic}</p>}
-        <AudioButton card={card} />
+        <p className={styles.word} lang={w.source_lang}>
+          {w.text}
+        </p>
+        <div className={styles.frontMeta}>
+          {display.phonetic && w.phonetic && <p className={styles.phonetic}>{w.phonetic}</p>}
+          <AudioButton card={card} />
+        </div>
         <p className={styles.hint}>
           Nhớ nghĩa trong đầu rồi bấm thẻ hoặc phím <kbd>Space</kbd> để lật
         </p>
       </div>
       <div className={`tv-card__face tv-card__back ${styles.face}`} aria-hidden={!flipped}>
-        <p className={styles.wordSmall}>
-          {w.text}{' '}
-          {display.phonetic && w.phonetic && <span className={styles.phonetic}>{w.phonetic}</span>}
-        </p>
+        <div className={styles.wordRow}>
+          <p className={styles.wordSmall}>
+            {w.text}{' '}
+            {display.phonetic && w.phonetic && (
+              <span className={styles.phonetic}>{w.phonetic}</span>
+            )}
+          </p>
+          {flipped && <AudioButton card={card} size="sm" />}
+        </div>
         <p className={styles.meaning}>{w.meaning ?? 'Chưa có nghĩa'}</p>
         {display.english_definition && flipped && <EnglishDefinition card={card} />}
         {display.context_sentence &&
           card.context &&
           !sentenceIsWord(card.context.sentence, w.text) && (
-            <blockquote className={styles.sentence}>
-              <MarkedSentence
-                sentence={card.context.sentence}
-                offset={card.context.word_offset}
-                length={card.context.word_length}
-              />
-            </blockquote>
+            <div className={styles.sentenceRow}>
+              <blockquote className={styles.sentence}>
+                <HighlightedSentence
+                  sentence={card.context.sentence}
+                  offset={card.context.word_offset}
+                  length={card.context.word_length}
+                  text={w.text}
+                />
+              </blockquote>
+              {flipped && <SentenceAudio card={card} sentence={card.context.sentence} />}
+            </div>
           )}
       </div>
     </div>
@@ -171,12 +228,15 @@ export function ChoiceView({
       <span className={styles.kind}>{listening ? 'Nghe và chọn nghĩa' : 'Chọn nghĩa đúng'}</span>
       {listening ? (
         <div className={styles.listenRow}>
-          <AudioButton card={card} big />
+          <AudioButton card={card} size="lg" />
           {outcome && <p className={styles.word}>{card.word.text}</p>}
         </div>
       ) : (
         <>
-          <p className={styles.word}>{card.word.text}</p>
+          <div className={styles.wordRow}>
+            <p className={styles.word}>{card.word.text}</p>
+            <AudioButton card={card} />
+          </div>
           {card.word.phonetic && <p className={styles.phonetic}>{card.word.phonetic}</p>}
         </>
       )}
@@ -258,7 +318,7 @@ export function TypingView({
       <>
         <span className={styles.kind}>Nghe và gõ lại từ</span>
         <div className={styles.listenRow}>
-          <AudioButton card={card} big />
+          <AudioButton card={card} size="lg" />
         </div>
         <div className={styles.dictationInput}>{input}</div>
       </>
@@ -286,10 +346,21 @@ export function TypingView({
       onSubmit={submit}
     >
       {body}
-      {outcome && !outcome.correct && (
-        <p className={styles.reveal}>
-          Đáp án: <strong>{card.answer_text}</strong>
-        </p>
+      {outcome && (
+        // Chỉ sau khi trả lời mới có nút phát âm (nghe trước sẽ lộ đáp án)
+        <div className={styles.answerRow}>
+          <p className={styles.reveal}>
+            {outcome.correct ? 'Đáp án' : 'Đáp án đúng'}: <strong>{card.answer_text}</strong>
+          </p>
+          <AudioButton card={card} size="sm" />
+          {!dictation && card.context?.sentence && (
+            <>
+              <span className={styles.answerSep} aria-hidden="true" />
+              <span className={styles.answerSentenceLabel}>Đọc câu</span>
+              <SentenceAudio card={card} sentence={card.context.sentence} />
+            </>
+          )}
+        </div>
       )}
       {!outcome && (
         <button type="submit" className={styles.check} disabled={!value.trim()}>

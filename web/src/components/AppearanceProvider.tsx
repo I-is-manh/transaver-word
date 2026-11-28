@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { settingsApi } from '@/api/endpoints';
-import type { Appearance, Settings } from '@/api/types';
+import type { Appearance, SettingsResponse } from '@/api/types';
 import { useAuth } from '@/auth/authContext';
 import { applyAppearance, isAppearance, readAppearance, systemPrefersDark } from '@/lib/appearance';
 import { qk } from '@/lib/queryKeys';
@@ -26,7 +26,8 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   const canSync = status === 'authenticated' && !impersonating;
   const settings = useQuery({
     queryKey: qk.settings,
-    queryFn: () => settingsApi.get().then((r) => r.settings),
+    queryFn: settingsApi.get,
+    select: (r) => r.settings,
     enabled: canSync,
     staleTime: 60_000,
   });
@@ -55,7 +56,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       lastServer.current = v;
       settingsApi
         .update({ appearance: v })
-        .then(({ settings: s }) => qc.setQueryData<Settings>(qk.settings, s))
+        .then((res) => qc.setQueryData<SettingsResponse>(qk.settings, res))
         .catch(() =>
           toast.show({
             tone: 'error',

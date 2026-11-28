@@ -24,6 +24,18 @@ import type {
   UpdateWordRequest,
 } from '@/api/types';
 import {
+  addPoints,
+  isSuperadmin,
+  isUnlocked,
+  pointsOf,
+  seasonEvents,
+  settingsResponse,
+  themeItems,
+  tierOf,
+  unlocksOf,
+  withThemeDefaults,
+} from './themes';
+import {
   ACHIEVEMENTS,
   DEFAULT_SETTINGS,
   DICTIONARY,
@@ -1073,16 +1085,7 @@ export const handlers = [
   // 6.2
   http.get(
     api('/settings'),
-    authed(({ userId, state }) =>
-      HttpResponse.json({
-        settings: {
-          ...state.settings[userId]!,
-          // Dữ liệu mock cũ (trước v0.11) chưa có trường này
-          appearance: state.settings[userId]!.appearance ?? 'system',
-          timezone: userTz(state, userId),
-        },
-      }),
-    ),
+    authed(({ userId, state }) => HttpResponse.json(settingsResponse(state, userId))),
   ),
 
   http.patch(
@@ -1090,8 +1093,36 @@ export const handlers = [
     authed(async ({ request, userId, state }) => {
       const body = await readJson<Settings>(request);
       const errors: Errors = {};
-      const cur = state.settings[userId]!;
+      const cur = withThemeDefaults(state.settings[userId]!);
       const next: Settings = { ...cur };
+      if (body.theme !== undefined) {
+        const tier = tierOf(String(body.theme));
+        if (!tier || (tier === 'seasonal' && !isSuperadmin(state, userId)))
+          errors.theme = ['Theme không hợp lệ hoặc chỉ tự bật trong dịp lễ.'];
+        else if (!isUnlocked(state, userId, body.theme))
+          return HttpResponse.json(
+            {
+              message: 'Bạn chưa mở khóa theme này.',
+              errors: { theme: ['Bạn chưa mở khóa theme này.'] },
+            },
+            { status: 403 },
+          );
+        else next.theme = body.theme;
+      }
+      if (body.motion !== undefined) {
+        if (typeof body.motion !== 'boolean') errors.motion = ['Giá trị hiệu ứng không hợp lệ.'];
+        else next.motion = body.motion;
+      }
+      if (body.auto_pronounce !== undefined) {
+        if (!['off', 'show', 'answer'].includes(body.auto_pronounce))
+          errors.auto_pronounce = ['Chế độ tự phát âm không hợp lệ.'];
+        else next.auto_pronounce = body.auto_pronounce;
+      }
+      if (body.seasonal_theme !== undefined) {
+        if (typeof body.seasonal_theme !== 'boolean')
+          errors.seasonal_theme = ['Giá trị không hợp lệ.'];
+        else next.seasonal_theme = body.seasonal_theme;
+      }
       const int = (v: unknown) => typeof v === 'number' && Number.isInteger(v);
       if (body.timezone !== undefined) {
         if (!isValidTimezone(body.timezone)) errors.timezone = ['Múi giờ không hợp lệ.'];
@@ -1159,7 +1190,70 @@ export const handlers = [
         ...new Set([...(state.userSetFields[userId] ?? []), ...Object.keys(body)]),
       ];
       persist();
-      return HttpResponse.json({ settings: next });
+      return HttpResponse.json(settingsResponse(state, userId));
+    }),
+  ),
+
+  // 6.5
+  http.get(
+    api('/themes'),
+    authed(({ userId, state }) =>
+      HttpResponse.json({
+        themes: themeItems(state, userId),
+        points_balance: pointsOf(state, userId),
+      }),
+    ),
+  ),
+
+  http.post(
+    api('/themes/:id/unlock'),
+    authed(({ params, userId, state }) => {
+      const id = String(params.id);
+      const item = themeItems(state, userId).find((t) => t.id === id);
+      if (!item) return msg(404, 'Không tìm thấy theme.');
+      // superadmin: mọi theme đã mở → 409 (v0.21); người thường: free/seasonal → 422
+      if (item.tier !== 'premium' && !(item.tier === 'seasonal' && item.unlocked))
+        return validation({ theme: ['Theme này không cần mở khóa.'] });
+      if (item.unlocked)
+        return HttpResponse.json(
+          {
+            message: 'Bạn đã mở khóa theme này.',
+            errors: { theme: ['Bạn đã mở khóa theme này.'] },
+          },
+          { status: 409 },
+        );
+      const have = pointsOf(state, userId);
+      if (have < item.price_points) {
+        const m = `Còn thiếu ${item.price_points - have} điểm.`;
+        return HttpResponse.json({ message: m, errors: { points: [m] } }, { status: 402 });
+      }
+      addPoints(state, userId, -item.price_points);
+      unlocksOf(state, userId).push(id);
+      persist();
+      return HttpResponse.json({
+        themes: themeItems(state, userId),
+        points_balance: pointsOf(state, userId),
+      });
+    }),
+  ),
+
+  // công khai
+  http.get(api('/seasons'), async () => {
+    await latency();
+    const events = seasonEvents(localDate('Asia/Ho_Chi_Minh'));
+    return HttpResponse.json({ events });
+  }),
+
+  http.post(
+    api('/seasons/:key/greeting-seen'),
+    authed(({ params, userId, state }) => {
+      const key = String(params.key);
+      const today = localDate(userTz(state, userId));
+      if (!seasonEvents(today).some((e) => e.key === key)) return msg(404, 'Không tìm thấy dịp.');
+      const seen = ((state.seenGreetings ??= {})[userId] ??= []);
+      if (!seen.includes(key)) seen.push(key);
+      persist();
+      return noContent();
     }),
   ),
 

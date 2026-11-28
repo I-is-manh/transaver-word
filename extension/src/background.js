@@ -3,12 +3,13 @@
  * Nhà cung cấp hiện tại: MyMemory (miễn phí, không cần API key, ~5000 lượt/ngày/IP).
  * Đồng thời giữ phiên đăng nhập backend: popup và content script không gọi API trực tiếp.
  */
-importScripts('languages.js', 'config.js');
+importScripts('languages.js', 'config.js', 'theme.js');
 
 const MYMEMORY_ENDPOINT = 'https://api.mymemory.translated.net/get';
 const REQUEST_TIMEOUT_MS = 10000;
 const CACHE_LIMIT = 300;
 const cache = new Map();
+const pendingTranslations = new Map();
 
 chrome.runtime.onInstalled.addListener(async () => {
   // Ghi cài đặt mặc định nếu chưa có, để lần đầu cài là có cặp ngôn ngữ A → B.
@@ -16,6 +17,8 @@ chrome.runtime.onInstalled.addListener(async () => {
   if (!stored[TV.SETTINGS_KEY]) {
     await chrome.storage.sync.set({ [TV.SETTINGS_KEY]: { ...TV.DEFAULT_SETTINGS } });
   }
+  scheduleMidnight();
+  refreshAll().catch(() => {});
 });
 
 const MESSAGE_HANDLERS = {
@@ -24,9 +27,27 @@ const MESSAGE_HANDLERS = {
   TV_WEB_TOKEN: (message, sender) => acceptWebToken(message, sender),
   TV_SET_APPEARANCE: (message) => setAppearance(message.appearance),
   TV_WEB_APPEARANCE: (message, sender) => acceptWebAppearance(message, sender),
+  TV_WEB_THEME: (message, sender) => acceptWebTheme(message, sender),
   TV_SAVE_WORD: (message) => saveWord(message.payload),
   TV_REFRESH: () => refreshAll(),
+  TV_DASHBOARD: () => dashboard(),
+  // FE-26: content script không tự tải chrome-extension:// (trang chặn) → background đọc giúp
+  TV_THEME_CSS: () => TV.theme.themeCssText(),
+  TV_FONT: (message) => TV.theme.fontBase64(message.file),
 };
+
+/**
+ * Số liệu cho popup (brand-v2 mục 6): tổng quan hôm nay (GET /stats/summary) và vài từ vừa lưu
+ * (GET /words, mới nhất trước). Chỉ đọc. Chưa đăng nhập → null.
+ */
+async function dashboard() {
+  if (!(await getAuth())?.token) return null;
+  const [summary, words] = await Promise.all([
+    api('/stats/summary'),
+    api('/words?sort=-created_at&per_page=3').catch(() => ({ data: [] })),
+  ]);
+  return { summary, words: (words && words.data) || [] };
+}
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   const handler = message && MESSAGE_HANDLERS[message.type];
@@ -136,6 +157,47 @@ async function acceptWebAppearance({ appearance, origin }, sender) {
   return { appearance: v };
 } // địa chỉ web app thật (cổng có thể khác 5173)
 
+/* ------------------------------------------------------------------ */
+/* Theme, theme dịp (contract mục 6.5)                                  */
+/* ------------------------------------------------------------------ */
+
+const THEME_KEYS = TV.theme.KEYS;
+const MIDNIGHT_ALARM = 'tv-midnight';
+const isWebOrigin = (origin) => /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin || '');
+
+/** Tính lại theme đang áp dụng từ theme đã chọn + lịch dịp đã cache, theo ngày trên máy. */
+async function recomputeTheme() {
+  const v = await chrome.storage.local.get([THEME_KEYS.chosen, THEME_KEYS.seasonal, THEME_KEYS.seasons]);
+  const theme = TV.theme.resolve({
+    chosen: v[THEME_KEYS.chosen] || TV.theme.DEFAULT,
+    seasonal: v[THEME_KEYS.seasonal] !== false,
+    events: v[THEME_KEYS.seasons] || [],
+    date: TV.theme.localToday(),
+  });
+  await chrome.storage.local.set({ [THEME_KEYS.theme]: theme });
+  return theme;
+}
+
+/** Lịch dịp (công khai) để tự đổi theme lúc nửa đêm cả khi offline. */
+async function refreshSeasons() {
+  const data = await api('/seasons', { token: null });
+  await chrome.storage.local.set({ [THEME_KEYS.seasons]: Array.isArray(data.events) ? data.events : [] });
+}
+
+function scheduleMidnight() {
+  chrome.alarms.create(MIDNIGHT_ALARM, { when: TV.theme.nextMidnight() });
+}
+
+/** Web app đổi theme / hiệu ứng (web-bridge.js): áp dụng ngay, rồi lấy lại settings để biết theme đã chọn. */
+async function acceptWebTheme({ theme, motion, origin }, sender) {
+  if (sender?.id !== chrome.runtime.id || !isWebOrigin(origin)) throw new Error('Nguồn không hợp lệ.');
+  const next = { [THEME_KEYS.theme]: TV.theme.valid(theme) };
+  if (typeof motion === 'boolean') next[THEME_KEYS.motion] = motion;
+  await chrome.storage.local.set(next);
+  if (await getAuth()) refreshSettings().catch(() => {});
+  return { theme: next[THEME_KEYS.theme] };
+}
+
 async function webAppUrl(path = '') {
   const stored = (await chrome.storage.local.get(WEB_ORIGIN_KEY))[WEB_ORIGIN_KEY];
   return `${stored || TV_CONFIG.WEB_APP_URL}${path}`;
@@ -144,6 +206,9 @@ async function webAppUrl(path = '') {
 async function clearSession() {
   await chrome.storage.local.remove([AUTH_KEY, SETTINGS_CACHE_KEY, HIGHLIGHT_KEY]);
   await chrome.alarms.clear(REMINDER_ALARM);
+  // Chưa kết nối: teal + theme dịp (contract mục 6.5)
+  await chrome.storage.local.set({ [THEME_KEYS.chosen]: TV.theme.DEFAULT, [THEME_KEYS.seasonal]: true });
+  await recomputeTheme();
 }
 
 /**
@@ -211,7 +276,21 @@ async function translate({ text, sourceLang, targetLang }) {
 
   const key = `${sourceLang}|${targetLang}|${q}`;
   if (cache.has(key)) return cache.get(key);
+  if (pendingTranslations.has(key)) return pendingTranslations.get(key);
 
+  const pending = fetchTranslation(q, sourceLang, targetLang);
+  pendingTranslations.set(key, pending);
+  try {
+    const result = await pending;
+    if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value);
+    cache.set(key, result);
+    return result;
+  } finally {
+    pendingTranslations.delete(key);
+  }
+}
+
+async function fetchTranslation(q, sourceLang, targetLang) {
   const params = new URLSearchParams({
     q,
     langpair: `${sourceLang === TV.AUTO ? 'autodetect' : sourceLang}|${targetLang}`,
@@ -253,17 +332,13 @@ async function translate({ text, sourceLang, targetLang }) {
   const detectedLang =
     sourceLang === TV.AUTO ? data.responseData.detectedLanguage || null : sourceLang;
 
-  const result = {
+  return {
     translation,
     sourceLang,
     detectedLang,
     targetLang,
     provider: 'mymemory',
   };
-
-  if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value);
-  cache.set(key, result);
-  return result;
 }
 
 /* ------------------------------------------------------------------ */
@@ -310,18 +385,28 @@ const REFRESH_ALARM = 'tv-refresh';
 const REFRESH_MINUTES = 6 * 60;
 
 async function refreshAll() {
-  if (!(await getAuth())) return { refreshed: false };
-  await Promise.allSettled([refreshSettings(), refreshHighlights()]);
+  const seasons = refreshSeasons().catch(() => {});
+  if (!(await getAuth())) {
+    await seasons;
+    await recomputeTheme();
+    return { refreshed: false };
+  }
+  await Promise.allSettled([seasons, refreshSettings(), refreshHighlights()]);
   return { refreshed: true };
 }
 
 async function refreshSettings() {
-  const { settings } = await api('/settings');
-  // Giá trị server ghi đè giá trị local (contract mục 6.4)
+  const { settings, active_theme: active } = await api('/settings');
+  // Giá trị server ghi đè giá trị local (contract mục 6.4, 6.5)
   await chrome.storage.local.set({
     [SETTINGS_CACHE_KEY]: settings,
     [APPEARANCE_KEY]: validAppearance(settings.appearance),
+    [THEME_KEYS.chosen]: TV.theme.valid(settings.theme),
+    [THEME_KEYS.seasonal]: settings.seasonal_theme !== false,
+    [THEME_KEYS.motion]: settings.motion !== false,
   });
+  if (active?.theme) await chrome.storage.local.set({ [THEME_KEYS.theme]: TV.theme.valid(active.theme) });
+  else await recomputeTheme();
   await scheduleReminder(settings);
   return settings;
 }
@@ -365,6 +450,13 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     refreshAll().catch(() => {});
     return;
   }
+  if (alarm.name === MIDNIGHT_ALARM) {
+    // Qua nửa đêm: đổi theme dịp ngay từ lịch đã cache, rồi hỏi lại server nếu đã kết nối
+    scheduleMidnight();
+    await recomputeTheme().catch(() => {});
+    if (await getAuth()) refreshSettings().catch(() => {});
+    return;
+  }
   if (alarm.name !== REMINDER_ALARM) return;
   try {
     if (!(await getAuth())) return;
@@ -398,4 +490,8 @@ chrome.runtime.onStartup.addListener(() => {
 
 chrome.alarms.get(REFRESH_ALARM, (a) => {
   if (!a) chrome.alarms.create(REFRESH_ALARM, { periodInMinutes: REFRESH_MINUTES, delayInMinutes: 1 });
+});
+
+chrome.alarms.get(MIDNIGHT_ALARM, (a) => {
+  if (!a) scheduleMidnight();
 });

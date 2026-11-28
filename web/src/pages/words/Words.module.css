@@ -5,7 +5,7 @@
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--line-strong);
-  background: var(--surface-1);
+  background: var(--sheet);
   color: var(--ink);
   text-decoration: none;
   font-weight: 500;
@@ -32,7 +32,7 @@
   padding: 0 var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--line-strong);
-  background: var(--surface-1);
+  background: var(--sheet);
   color: var(--ink-muted);
 }
 .search:focus-within {
@@ -64,14 +64,14 @@
   padding: 0 var(--space-2);
   border-radius: var(--radius-md);
   border: 1px solid var(--line-strong);
-  background: var(--surface-1);
+  background: var(--sheet);
   color: var(--ink);
 }
 
 .tableWrap {
   overflow-x: auto;
-  background: var(--surface-1);
-  border: 1px solid var(--line);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
 }
 
@@ -86,12 +86,12 @@
   font-weight: 600;
   color: var(--ink-muted);
   padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule);
 }
 
 .table td {
   padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule);
   vertical-align: middle;
 }
 
@@ -148,9 +148,10 @@
 }
 
 .wordLink {
-  font-weight: 600;
+  font: 600 19px/1.25 var(--font-display);
   color: var(--ink);
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 .wordLink:hover {
   color: var(--brand);
@@ -163,6 +164,35 @@
   flex-wrap: wrap;
   font-size: 12px;
   color: var(--ink-muted);
+}
+
+.meaningText {
+  color: var(--ink);
+}
+
+/* Câu ngữ cảnh gần nhất + domain nguồn dưới nghĩa (dòng sổ) */
+.ctxLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-top: 4px;
+}
+.ctxSentence {
+  font: 400 15px/1.5 var(--font-display);
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ctxSentence :global(span) {
+  color: var(--ink);
+}
+.ctxSource {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
 }
 
 .muted {
@@ -216,16 +246,19 @@
   flex-wrap: wrap;
 }
 
+/* Tab ngôn ngữ: chữ + vệt highlight dưới tab đang chọn (brand-v2 mục 5) */
 .langTab {
+  position: relative;
+  z-index: 0;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  height: 36px;
-  padding: 0 var(--space-2) 0 var(--space-3);
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--surface-1);
-  color: var(--ink);
+  height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
@@ -233,16 +266,28 @@
   transition: background-color var(--tv-duration-fast) var(--tv-ease-standard);
 }
 .langTab:hover {
-  background: var(--brand-tint);
+  background: var(--paper-2);
+  color: var(--ink);
 }
 .langTab:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 1px;
 }
 .langTab[aria-pressed='true'] {
-  background: var(--brand-tint);
-  border-color: var(--brand);
-  color: var(--brand-strong);
+  color: var(--ink);
+  font-weight: 700;
+}
+.langTab[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 6px;
+  right: 6px;
+  bottom: 10px;
+  height: 9px;
+  background: var(--mark);
+  border-radius: 2px 6px 3px 7px;
+  transform: skewX(-10deg) rotate(-1deg);
 }
 
 .langCount {
@@ -253,14 +298,14 @@
   height: 22px;
   padding: 0 6px;
   border-radius: 999px;
-  background: var(--surface-0);
+  background: var(--paper);
   color: var(--ink-muted);
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .langTab[aria-pressed='true'] .langCount {
-  background: var(--surface-1);
+  background: var(--sheet);
   color: var(--brand-strong);
 }
 
@@ -302,7 +347,7 @@
 }
 
 .group + .group {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 
 /* Tiêu đề nhóm: dính dưới header app (tính cả thanh impersonate qua --top-offset) */
@@ -314,8 +359,8 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2) var(--space-4);
-  background: var(--surface-0);
-  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
 }
 /* Nhóm cuối đang thu gọn: tiêu đề là đáy khung → bỏ viền dưới, bo góc theo khung */
 .group:last-child:has(table[hidden]) .groupHead {
@@ -370,8 +415,8 @@
   height: 22px;
   padding: 0 8px;
   border-radius: 999px;
-  background: var(--surface-1);
-  border: 1px solid var(--line);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
   color: var(--ink-muted);
   font-size: 12px;
   font-weight: 600;

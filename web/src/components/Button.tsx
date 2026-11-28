@@ -5,19 +5,27 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost';
   loading?: boolean;
   block?: boolean;
+  size?: 'md' | 'lg';
 }
 
 export function Button({
   variant = 'primary',
   loading = false,
   block = false,
+  size = 'md',
   disabled,
   className,
   children,
   type = 'button',
   ...rest
 }: ButtonProps) {
-  const cls = [styles.button, styles[variant], block ? styles.block : '', className ?? '']
+  const cls = [
+    styles.button,
+    styles[variant],
+    size === 'lg' ? styles.lg : '',
+    block ? styles.block : '',
+    className ?? '',
+  ]
     .filter(Boolean)
     .join(' ');
   return (

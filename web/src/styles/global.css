@@ -1,36 +1,137 @@
-/* Font thương hiệu, chép từ extension/fonts sang public/fonts (hỗ trợ tiếng Việt). */
+/*
+ * Font thương hiệu v2 (docs/brand-v2-design.md mục 2), tự host trong public/fonts, không gọi Google Fonts.
+ * - TW Body: Be Vietnam Pro 400/500/600 (file đủ dấu tiếng Việt) + 700 (3 subset theo unicode-range).
+ * - TW Display: Fraunces variable (trục opsz 9–144, wght 100–900, có nghiêng), 3 subset, OFL.
+ */
+
 @font-face {
   font-family: 'TW Body';
   src: url('/fonts/BeVietnamPro-Regular.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
+
 @font-face {
   font-family: 'TW Body';
   src: url('/fonts/BeVietnamPro-Medium.woff2') format('woff2');
   font-weight: 500;
   font-display: swap;
 }
+
 @font-face {
   font-family: 'TW Body';
   src: url('/fonts/BeVietnamPro-SemiBold.woff2') format('woff2');
   font-weight: 600;
   font-display: swap;
 }
+
+@font-face {
+  font-family: 'TW Body';
+  src: url('/fonts/BeVietnamPro-Bold-vietnamese.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'TW Body';
+  src: url('/fonts/BeVietnamPro-Bold-latin-ext.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'TW Body';
+  src: url('/fonts/BeVietnamPro-Bold-latin.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @font-face {
   font-family: 'TW Display';
-  src: url('/fonts/Lexend-SemiBold.woff2') format('woff2');
-  font-weight: 600;
+  src: url('/fonts/Fraunces-vietnamese.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
   font-display: swap;
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'TW Display';
+  src: url('/fonts/Fraunces-latin-ext.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'TW Display';
+  src: url('/fonts/Fraunces-latin.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'TW Display';
+  src: url('/fonts/Fraunces-Italic-vietnamese.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'TW Display';
+  src: url('/fonts/Fraunces-Italic-latin-ext.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'TW Display';
+  src: url('/fonts/Fraunces-Italic-latin.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* Màu lấy từ brand/themes/themes.css (nạp trong main.tsx). Ở đây chỉ có token không phải màu. */
 :root {
   --font-body: 'TW Body', 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'TW Display', 'Lexend', var(--font-body);
+  --font-display: 'TW Display', 'Fraunces', Georgia, serif;
+  --spring: cubic-bezier(0.34, 1.45, 0.64, 1);
   --radius-sm: 8px;
   --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-lg: 6px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -43,10 +144,37 @@
   color-scheme: light;
 }
 
+/*
+ * Token "giấy" dẫn xuất từ token theme (brand-v2 mục 3). Đặt cả trên [data-tv-theme] để phần tử mang
+ * theme riêng (ô xem trước theme trong Cài đặt) tính lại theo màu của theme đó.
+ */
+:root,
+[data-tv-theme] {
+  --paper: color-mix(in oklab, var(--surface-0) 90%, var(--accent) 10%);
+  --paper-2: color-mix(in oklab, var(--paper) 82%, var(--line-strong) 18%);
+  --sheet: color-mix(in oklab, var(--surface-1) 96%, var(--accent) 4%);
+  --ink-2: var(--ink-muted);
+  --ink-3: color-mix(in oklab, var(--ink-muted) 78%, var(--surface-0));
+  --rule: color-mix(in oklab, var(--line) 80%, var(--accent) 20%);
+  --rule-2: color-mix(in oklab, var(--line) 60%, var(--line-strong) 40%);
+  --mark: color-mix(in oklab, var(--accent) 50%, transparent);
+  --shadow: color-mix(in oklab, var(--ink) 35%, transparent);
+  --again-tint: color-mix(in oklab, var(--danger) 12%, var(--surface-1));
+  --easy-tint: color-mix(in oklab, var(--info) 12%, var(--surface-1));
+  --margin-line: color-mix(in oklab, var(--danger) 35%, var(--surface-1));
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-tv-mode='light']) {
     color-scheme: dark;
   }
+  :root:not([data-tv-mode='light']),
+  :root:not([data-tv-mode='light']) [data-tv-theme]:not([data-tv-mode='light']) {
+    --mark: color-mix(in oklab, var(--accent) 38%, transparent);
+  }
+}
+[data-tv-mode='dark'] {
+  --mark: color-mix(in oklab, var(--accent) 38%, transparent);
 }
 :root[data-tv-mode='dark'] {
   color-scheme: dark;
@@ -64,11 +192,17 @@ body,
   min-height: 100%;
 }
 
+html {
+  background: var(--paper);
+}
+
 body {
   margin: 0;
   font: 400 15px/22px var(--font-body);
   color: var(--ink);
-  background: var(--surface-0);
+  background-color: var(--paper);
+  /* Hạt giấy rất nhẹ (brand-v2 mục 3): nhiễu feTurbulence, alpha 0.05, không mang màu theme */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   -webkit-font-smoothing: antialiased;
 }
 
@@ -77,7 +211,25 @@ h2,
 h3 {
   font-family: var(--font-display);
   font-weight: 600;
+  letter-spacing: -0.01em;
   margin: 0;
+}
+
+/* Nhãn nhỏ viết hoa (kicker) */
+.tv-kicker {
+  font: 600 12px/1 var(--font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* Tắt chuyển động trong app (Cài đặt > Hiệu ứng = tắt): tắt vệt vẽ, nhấc nút, lật thẻ */
+:root[data-tv-motion='off'] *,
+:root[data-tv-motion='off'] *::before,
+:root[data-tv-motion='off'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.01ms !important;
 }
 
 a {
@@ -135,6 +287,7 @@ select:not([multiple]):disabled {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 }

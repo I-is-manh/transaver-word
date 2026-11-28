@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode, type SelectHTMLAttributes } from '
 import { Button } from './Button';
 import styles from './ui.module.css';
 import { ArrowIcon } from './ArrowIcon';
+import { useTheme } from './themeContext';
 
 export function PageHeader({
   title,
@@ -221,13 +222,14 @@ export function Stat({
   );
 }
 
-/** Thanh tiến độ theo hợp đồng effects.css (data-tv-progress="fill"). value 0–1. */
+/** Thanh tiến độ theo hợp đồng effects.css (data-tv-progress theo bộ hiệu ứng của theme). value 0–1. */
 export function ProgressBar({ value, label }: { value: number; label: string }) {
   const v = Math.max(0, Math.min(1, value));
+  const { effects: set } = useTheme();
   return (
     <div
       className="tv-progress"
-      data-tv-progress="fill"
+      data-tv-progress={set.progress}
       style={{ ['--value' as string]: v }}
       role="progressbar"
       aria-label={label}

@@ -29,7 +29,7 @@ class WordContextController extends Controller
         }
 
         return response()->json([
-            'word' => new WordResource($model->load(['dictionaryEntry', 'decks'])->loadCount('contexts')),
+            'word' => new WordResource($model->load(['dictionaryEntry', 'decks', 'latestContext'])->loadCount('contexts')),
             'context' => new ContextResource($ctx),
         ]);
     }

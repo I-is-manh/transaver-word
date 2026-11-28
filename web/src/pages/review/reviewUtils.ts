@@ -1,4 +1,8 @@
-import { effects } from '@/lib/effects';
+import { effects, prefersReducedMotion } from '@/lib/effects';
+
+/** Hiệu ứng được phép chạy: không giảm chuyển động, công tắc Hiệu ứng đang bật */
+export const motionAllowed = () =>
+  !prefersReducedMotion() && document.documentElement.getAttribute('data-tv-motion') !== 'off';
 
 export type Outcome = { correct: boolean; answer: string | null };
 

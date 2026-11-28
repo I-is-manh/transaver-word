@@ -19,8 +19,8 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-4);
-  background: var(--surface-1);
-  border: 1px solid var(--line);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
   color: var(--ink);
   text-decoration: none;
@@ -33,7 +33,7 @@
 .dotLg {
   flex: none;
   border-radius: 50%;
-  background: var(--surface-0);
+  background: var(--paper);
   border: 1px solid var(--line-strong);
 }
 .dot {
@@ -68,8 +68,8 @@
   max-width: 460px;
   padding: var(--space-5);
   margin-bottom: var(--space-5);
-  background: var(--surface-1);
-  border: 1px solid var(--line);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
 }
 

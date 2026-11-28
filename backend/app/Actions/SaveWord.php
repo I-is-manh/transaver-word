@@ -112,7 +112,7 @@ class SaveWord
             $this->activity->increment($user, 'words_saved');
         }
 
-        $word->load(['dictionaryEntry', 'decks'])->loadCount('contexts');
+        $word->load(['dictionaryEntry', 'decks', 'latestContext'])->loadCount('contexts');
 
         return [
             'word' => $word,

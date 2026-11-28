@@ -14,9 +14,9 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
-  background: var(--surface-1);
+  background: var(--sheet);
   color: var(--ink);
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-left: 4px solid var(--brand);
   border-radius: var(--radius-md);
   box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 14%, transparent);

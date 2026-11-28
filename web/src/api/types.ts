@@ -75,6 +75,8 @@ export interface Word {
   is_mastered: boolean;
   lapses: number;
   contexts_count: number;
+  /** v0.24: câu ngữ cảnh lưu gần nhất (theo created_at); null nếu không có (mục 3.1). */
+  latest_context: Context | null;
   /** Deck chứa từ này (giai đoạn 5). */
   deck_ids: number[];
   created_at: IsoDateTime;
@@ -219,7 +221,7 @@ export interface ValidationErrorBody {
 // ---------------------------------------------------------------- Ôn tập (mục 5)
 
 export type ExerciseType = 'flashcard' | 'mcq' | 'cloze' | 'listening' | 'dictation';
-/** 1 Quên · 2 Khó · 3 Được · 4 Dễ */
+/** 1 Quên · 2 Khó · 3 Trung bình · 4 Dễ */
 export type Rating = 1 | 2 | 3 | 4;
 export type ReviewMode = 'daily' | 'hard' | 'deck';
 
@@ -320,6 +322,8 @@ export interface Streak {
   freezes_available: number;
   last_active_date: string | null;
   today_done: boolean;
+  /** Điểm học còn lại để đổi theme (mục 6.5) */
+  points_balance: number;
 }
 
 export interface Xp {
@@ -355,6 +359,51 @@ export interface Settings {
   card_display: CardDisplay;
   weekly_report: boolean;
   appearance: Appearance;
+  /** Theme người dùng chọn (mục 6.5): theme miễn phí hoặc đã mở khóa */
+  theme: string;
+  /** false = tắt hiệu ứng chuyển động */
+  motion: boolean;
+  /** false = không tự đổi theme theo dịp lễ */
+  seasonal_theme: boolean;
+  /** Tự phát âm khi ôn (mục 5.1): off · show (khi hiện thẻ) · answer (sau khi lật / trả lời) */
+  auto_pronounce: AutoPronounce;
+}
+
+export type AutoPronounce = 'off' | 'show' | 'answer';
+
+/** Mục 6.5: một dịp lễ (GET /seasons) */
+export interface SeasonEvent {
+  key: string;
+  theme: string;
+  name: string;
+  starts_on: string;
+  ends_on: string;
+  greeting: string;
+}
+
+/** Mục 6.5: theme đang hiển thị thực tế */
+export interface ActiveTheme {
+  theme: string;
+  reason: 'chosen' | 'season';
+  event: (SeasonEvent & { greeting_seen: boolean }) | null;
+}
+
+export type ThemeTier = 'free' | 'premium' | 'seasonal';
+
+/** Mục 6.5 */
+export interface ThemeItem {
+  id: string;
+  name: string;
+  tier: ThemeTier;
+  price_points: number;
+  unlocked: boolean;
+  season: { name: string; next_starts_on: string } | null;
+}
+
+/** Mục 6.2: GET/PATCH /settings */
+export interface SettingsResponse {
+  settings: Settings;
+  active_theme: ActiveTheme;
 }
 
 export type OnboardingGoal = 'exam' | 'work' | 'travel' | 'hobby';

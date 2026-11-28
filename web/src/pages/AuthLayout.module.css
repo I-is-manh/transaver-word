@@ -10,8 +10,8 @@
   width: 100%;
   max-width: 420px;
   padding: var(--space-6);
-  background: var(--surface-1);
-  border: 1px solid var(--line);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
 }
 
@@ -32,7 +32,7 @@
 .footer {
   margin-top: var(--space-5);
   padding-top: var(--space-4);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
   text-align: center;
   font-size: 14px;
   color: var(--ink-muted);

@@ -10,7 +10,6 @@
   const count = $('count');
   const translateBtn = $('translate');
   const result = $('result');
-  const showIcon = $('showIcon');
   const highlight = $('highlight');
 
   swap.appendChild(TV.icon('swap', 20));
@@ -23,7 +22,6 @@
   function render() {
     src.value = settings.sourceLang;
     tgt.value = settings.targetLang;
-    showIcon.checked = settings.showIcon;
     highlight.checked = settings.highlight !== false;
     swap.disabled = settings.sourceLang === TV.AUTO;
     swap.title =
@@ -45,7 +43,6 @@
     if (settings.sourceLang === TV.AUTO) return;
     save({ sourceLang: settings.targetLang, targetLang: settings.sourceLang });
   });
-  showIcon.addEventListener('change', () => save({ showIcon: showIcon.checked }));
   highlight.addEventListener('change', async () => {
     settings = await TV.saveSettings({ highlight: highlight.checked });
     render();

@@ -10,8 +10,8 @@
   width: 100%;
   max-width: 560px;
   padding: var(--space-6);
-  background: var(--surface-1);
-  border: 1px solid var(--line);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;

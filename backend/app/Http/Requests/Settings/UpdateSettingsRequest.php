@@ -28,6 +28,12 @@ class UpdateSettingsRequest extends FormRequest
             'card_display.context_sentence' => ['sometimes', 'boolean'],
             'weekly_report' => ['sometimes', 'boolean'],
             'appearance' => ['sometimes', 'string', Rule::in(['system', 'light', 'dark'])],
+            // Chỉ kiểm tra kiểu ở đây; theme không tồn tại/theme dịp (422) và chưa mở khóa (403)
+            // kiểm tra trong SettingsController (contract mục 6.2).
+            'theme' => ['sometimes', 'string', 'max:30'],
+            'motion' => ['sometimes', 'boolean'],
+            'seasonal_theme' => ['sometimes', 'boolean'],
+            'auto_pronounce' => ['sometimes', 'string', Rule::in(['off', 'show', 'answer'])],
         ];
     }
 

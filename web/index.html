@@ -13,12 +13,24 @@
       type="font/woff2"
       crossorigin
     />
+    <link
+      rel="preload"
+      href="/fonts/Fraunces-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <title>Transaver Word</title>
     <script>
-      // Áp dụng sáng/tối trước khi React render để không nháy màu (contract mục 6.4)
+      // Áp dụng sáng/tối, theme và hiệu ứng trước khi React render để không nháy màu
+      // (contract mục 6.4, 6.5). ThemeProvider tính lại theme dịp sau khi tải xong.
       try {
+        var r = document.documentElement;
         var m = localStorage.getItem('tv.appearance');
-        if (m === 'light' || m === 'dark') document.documentElement.setAttribute('data-tv-mode', m);
+        if (m === 'light' || m === 'dark') r.setAttribute('data-tv-mode', m);
+        var t = localStorage.getItem('tv.theme');
+        if (t && /^[a-z][a-z-]{1,30}$/.test(t)) r.setAttribute('data-tv-theme', t);
+        if (localStorage.getItem('tv.motion') === 'off') r.setAttribute('data-tv-motion', 'off');
       } catch (e) {}
     </script>
   </head>

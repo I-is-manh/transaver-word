@@ -77,7 +77,7 @@
 - [ ] Chia sẻ bộ từ
 - [ ] Tự đặt câu, AI chấm
 - [ ] Học cùng bạn bè, bảng xếp hạng
-- [ ] Đổi điểm lấy theme, Premium
+- [x] Đổi điểm lấy theme (**đã dev 14/11/2026**, không bán bằng tiền; xem [theme-implementation-plan.md](theme-implementation-plan.md))
   - Đã thiết kế, chưa dev: 3 theme miễn phí, 7 theme mở khóa bằng điểm streak hoặc mua, 5 theme theo dịp (Tết, Trung thu, Halloween, 20/11, Giáng sinh) tự áp dụng cho toàn hệ thống trong thời gian của dịp. Đặc tả: [theme-system.md](theme-system.md)
 
 ---

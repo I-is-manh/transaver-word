@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="vi" data-tv-theme="teal" data-tv-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transaver Daily</title>
+<link rel="stylesheet" href="../brand/themes/themes.css">
+<link rel="stylesheet" href="ui-preview-shared.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== v4: "Nhật báo Transaver" =====
+   Trang chủ là trang nhất của tờ báo in riêng cho bạn mỗi sáng: tiêu đề lớn, cột, đường kẻ đôi.
+   Tin chính = số từ đến hạn. Tin vắn = từ nhặt được trên web. Bảng giá = số liệu sổ từ.
+   Font: Playfair Display (tiêu đề báo), Source Serif 4 (thân bài), Be Vietnam Pro (nút, nhãn). */
+:root{--disp:"Playfair Display",Georgia,serif;--serif:"Source Serif 4",Georgia,serif;--sans:"Be Vietnam Pro",system-ui,sans-serif}
+body{font:17px/1.6 var(--serif)}
+.paper{max-width:1180px;margin:0 auto;padding:0 32px;position:relative;z-index:2}
+.lbl{font:600 11.5px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.rule2{border:0;border-top:3px double var(--ink);margin:0}
+
+/* ---- Măng-sét ---- */
+.util{display:flex;justify-content:space-between;align-items:center;padding:14px 0 10px;font:500 13px var(--sans);color:var(--ink-2);gap:16px}
+.util .who{display:flex;gap:16px;align-items:center;white-space:nowrap;font-weight:600}
+.util .st{color:var(--danger);display:flex;align-items:center;gap:5px}
+.util .pt{color:var(--accent-strong);display:flex;align-items:center;gap:5px}
+.me{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:700 14px var(--disp);color:var(--ink)}
+.mast{text-align:center;padding:14px 0 10px;border-top:1px solid var(--ink)}
+.mast h1{margin:0;font:900 clamp(40px,7.4vw,92px)/1 var(--disp);letter-spacing:-.01em}
+.mast h1 .logo{display:inline-block;width:.62em;height:.62em;vertical-align:.02em;margin-right:.12em}
+.mast .motto{font:italic 400 15px var(--serif);color:var(--ink-2);margin-top:6px}
+.dateline{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--ink);border-bottom:3px double var(--ink);padding:7px 0;font:500 12.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;gap:12px}
+nav.sections{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--ink)}
+nav.sections a{white-space:nowrap;font:600 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--ink-2);padding:6px 14px;border-radius:2px}
+nav.sections a:hover{color:var(--ink);background:var(--paper-2)}
+nav.sections a[aria-current]{color:var(--on-brand);background:var(--brand)}
+
+/* ---- Trang nhất ---- */
+.front{display:grid;grid-template-columns:2.1fr 1fr;gap:0;margin-top:26px}
+.lead{padding-right:32px;border-right:1px solid var(--rule-2)}
+.kick{font:700 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+.lead h2{font:900 clamp(38px,5.4vw,70px)/1.02 var(--disp);letter-spacing:-.015em;margin:10px 0 14px}
+.lead .deck{font:italic 400 22px/1.4 var(--serif);color:var(--ink-2);margin:0 0 14px;max-width:34ch}
+.byline{font:500 13px var(--sans);color:var(--ink-3);padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:18px}
+.cols{columns:2;column-gap:28px;column-rule:1px solid var(--rule)}
+.cols p{margin:0 0 12px;text-align:justify;hyphens:auto}
+.cols p:first-child::first-letter{float:left;font:900 64px/.86 var(--disp);margin:6px 8px 0 0;color:var(--brand)}
+.act{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:18px;break-inside:avoid}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 16px var(--sans);color:var(--on-brand);background:var(--brand);border:0;border-radius:2px;padding:14px 22px;cursor:pointer;transition:background .2s,transform .15s var(--spring)}
+.btn:hover{background:var(--brand-strong)}
+.btn:active{transform:translateY(2px)}
+.btn kbd{font:500 11px var(--sans);border:1px solid color-mix(in oklab,var(--on-brand) 45%,transparent);border-radius:3px;padding:1px 6px}
+.more{font:600 15px var(--sans);color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:5px}
+
+/* Cột phải: thời tiết học tập */
+.side{padding-left:28px;display:flex;flex-direction:column;gap:22px}
+.box{border:1px solid var(--ink);padding:16px 18px}
+.box h3{font:700 20px/1.1 var(--disp);margin:6px 0 10px}
+.weather{display:flex;align-items:center;gap:16px}
+.gauge{width:96px;height:52px;position:relative;overflow:hidden;flex:none}
+.gauge::before{content:"";position:absolute;inset:0 0 -44px;border-radius:50%;border:10px solid var(--paper-2)}
+.gauge::after{content:"";position:absolute;inset:0 0 -44px;border-radius:50%;border:10px solid var(--brand);clip-path:polygon(0 0,68% 0,50% 50%,0 50%);}
+.gauge b{position:absolute;left:0;right:0;bottom:0;text-align:center;font:900 20px/1 var(--disp)}
+.small{font:400 14.5px/1.5 var(--serif);color:var(--ink-2)}
+.week{display:flex;gap:4px;margin-top:10px}
+.week span{flex:1;text-align:center;font:600 11px var(--sans);color:var(--ink-3);padding-top:4px}
+.week span i{display:block;height:28px;margin-bottom:4px;background:var(--paper-2)}
+.week span.ok i{background:var(--danger)}
+.week span.today i{background:transparent;border:1.5px dashed var(--ink)}
+.chap{display:flex;align-items:baseline;justify-content:space-between}
+.chap b{font:italic 700 30px var(--disp)}
+.prog{height:8px;background:var(--paper-2);margin-top:10px;position:relative}
+.prog i{position:absolute;inset:0 38% 0 0;background:var(--accent)}
+
+/* ---- Hàng dưới: 3 cột báo ---- */
+.three{display:grid;grid-template-columns:1.25fr 1fr 1fr;margin-top:34px;border-top:3px double var(--ink)}
+.three > section{padding:16px 24px 10px}
+.three > section:first-child{padding-left:0}
+.three > section:last-child{padding-right:0}
+.three > section + section{border-left:1px solid var(--rule-2)}
+.three h3{font:900 24px/1.1 var(--disp);margin:6px 0 14px}
+.brief{padding:12px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+.brief:first-of-type{border-top:0;padding-top:0}
+.brief .src{font:600 11.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.brief .src b{color:var(--brand)}
+.brief q{quotes:none;font:400 17px/1.45 var(--serif)}
+.brief .say{grid-row:1/3;grid-column:2;align-self:center}
+.say{width:44px;height:44px;border-radius:50%;border:1px solid var(--rule-2);background:transparent;color:var(--brand);display:grid;place-items:center;cursor:pointer}
+.say:hover{background:var(--brand-tint)}
+.ticker{width:100%;border-collapse:collapse;font:400 15px var(--sans)}
+.ticker td{padding:10px 0;border-bottom:1px dotted var(--rule-2)}
+.ticker td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.ticker b{font:900 24px var(--disp);margin-right:8px;vertical-align:-2px}
+.up{color:var(--brand);font-weight:600;font-size:13px}
+.down{color:var(--danger);font-weight:600;font-size:13px}
+.flip{perspective:1100px;cursor:pointer}
+.flip .in{display:grid;transition:transform .5s var(--spring);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;background:var(--sheet);border:1px solid var(--ink);padding:16px 18px;min-height:200px;outline:1px solid var(--ink);outline-offset:-6px}
+.back{transform:rotateY(180deg)}
+.face .hw{font:900 34px/1.1 var(--disp);margin:6px 0}
+.face .def{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.face .def i{font-family:var(--disp);color:var(--brand)}
+.hint{font:500 12px var(--sans);color:var(--ink-3);margin-top:10px}
+.rate{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.rate button{font:600 14px var(--sans);padding:10px 6px;border:1px solid var(--ink);border-radius:2px;background:transparent;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;gap:6px}
+.rate button small{font-weight:400;opacity:.75}
+.rate .r1{background:var(--again-bg);color:var(--again-fg);border-color:var(--again-border)}
+.rate .r3{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.rate .r2:hover{background:var(--accent-tint)} .rate .r4:hover{background:var(--info-tint)}
+
+.colophon{border-top:1px solid var(--ink);margin:30px 0 90px;padding-top:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:500 12px var(--sans);color:var(--ink-3);letter-spacing:.04em}
+
+@media (max-width:980px){.front{grid-template-columns:1fr}.lead{padding-right:0;border-right:0}.side{padding-left:0;margin-top:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .three{grid-template-columns:1fr}.three > section{padding:16px 0}.three > section + section{border-left:0;border-top:1px solid var(--rule-2)}}
+@media (max-width:640px){.paper{padding:0 16px}.cols{columns:1}.side{grid-template-columns:1fr}.util .pt,.dateline span:nth-child(3){display:none}nav.sections{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.lead .deck{font-size:19px}}
+</style>
+</head>
+<body>
+<div data-season-slot></div>
+<div class="paper">
+  <div class="util">
+    <span>Ấn bản riêng của <b>Mạnh</b></span>
+    <div class="who">
+      <span class="st" title="Chuỗi ngày học"><svg class="i"><use data-streak href="#i-streak"/></svg>12 ngày</span>
+      <span class="pt" title="Điểm học"><svg class="i"><use href="#i-xp"/></svg>86 điểm</span>
+      <span class="me" aria-label="Tài khoản Mạnh">M</span>
+    </div>
+  </div>
+  <header class="mast">
+    <h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 6H44A8 8 0 0 1 52 14V57L32 45L12 57V14A8 8 0 0 1 20 6Z" fill="#0F6E66"/><rect x="20" y="15" width="24" height="4" rx="2" fill="#fff"/><rect x="20" y="23" width="17" height="7" rx="3.5" fill="#F2A516"/><rect x="20" y="34" width="20" height="4" rx="2" fill="#fff"/></svg>Transaver Nhật Báo</h1>
+    <div class="motto">Tờ báo duy nhất viết bằng chính những từ bạn đã đọc.</div>
+  </header>
+  <div class="dateline"><span>Số 412</span><span>Thứ Năm, 26 tháng 11, 2026</span><span>Giá: 6 phút</span></div>
+  <nav class="sections" aria-label="Chính"><a href="#" aria-current="page">Trang nhất</a><a href="#">Ôn tập</a><a href="#">Từ của tôi</a><a href="#">Thống kê</a><a href="#">Cài đặt</a></nav>
+
+  <main>
+    <div class="front">
+      <article class="lead">
+        <div class="kick">Tin chính · Ôn tập</div>
+        <h2><span class="hl">24 từ</span> đến hạn ôn trong sáng nay</h2>
+        <p class="deck">Phần lớn nhặt từ BBC và NHK tuần trước; giới chuyên môn khuyên nên gặp lại trước khi quên.</p>
+        <div class="byline">Phóng viên: chính bạn · Cập nhật 07:30 · Đọc trong khoảng 6 phút</div>
+        <div class="cols">
+          <p>Theo sổ từ cá nhân, 24 từ đã tới đúng thời điểm "sắp quên", lúc mà một lần ôn ngắn giúp ghi nhớ lâu nhất. Tiếng Anh chiếm 12 từ, tiếng Nhật 5, phần còn lại chia đều cho tiếng Pháp, Hàn và Đức.</p>
+          <p>Đáng chú ý, hai từ <em>serendipity</em> và <em>éphémère</em> đã bị quên hai lần liên tiếp và được xếp vào nhóm "từ khó". Buổi ôn hôm nay sẽ đưa chúng lên đầu.</p>
+          <div class="act">
+            <button class="btn"><svg class="i"><use href="#i-review"/></svg>Bắt đầu ôn <kbd>Space</kbd></button>
+            <a class="more" href="#">Học 5 từ mới</a>
+          </div>
+        </div>
+      </article>
+
+      <aside class="side">
+        <div class="box">
+          <div class="lbl">Thời tiết học tập</div>
+          <h3>Nắng đẹp, 68% mục tiêu</h3>
+          <div class="weather"><div class="gauge" aria-hidden="true"><b>68%</b></div><div class="small">Đã ôn 17/25 thẻ. Còn 8 thẻ nữa là trời quang hẳn.</div></div>
+        </div>
+        <div class="box">
+          <div class="lbl">Chuỗi ngày học</div>
+          <h3>12 ngày liền không nghỉ</h3>
+          <div class="small">Kỷ lục cá nhân: 31 ngày.</div>
+          <div class="week"><span class="ok"><i></i>T6</span><span class="ok"><i></i>T7</span><span class="ok"><i></i>CN</span><span class="ok"><i></i>T2</span><span class="ok"><i></i>T3</span><span class="ok"><i></i>T4</span><span class="today"><i></i>Nay</span></div>
+        </div>
+        <div class="box">
+          <div class="lbl">Kỳ báo hiện tại</div>
+          <div class="chap"><b>Chương 7</b><span class="small">620/1000 XP</span></div>
+          <div class="prog" aria-hidden="true"><i></i></div>
+          <div class="small" style="margin-top:8px">Còn 380 XP để sang chương 8.</div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="three">
+      <section>
+        <div class="lbl">Tin vắn</div>
+        <h3>Nhặt được khi đọc web</h3>
+        <div class="brief"><div class="src"><b>EN</b> · theguardian.com · 2 giờ trước</div><q>Cities that thrive stay <span class="hl">resilient</span> after every storm.</q><button class="say" aria-label="Phát âm resilient"><svg class="i"><use href="#i-audio"/></svg></button></div>
+        <div class="brief"><div class="src"><b>KO</b> · naver.com · hôm qua</div><q>그날의 풍경을 오래 <span class="hl">기억하다</span>.</q><button class="say" aria-label="Phát âm 기억하다"><svg class="i"><use href="#i-audio"/></svg></button></div>
+        <div class="brief"><div class="src"><b>DE</b> · zeit.de · 2 ngày trước</div><q>Ein bisschen <span class="hl">Fernweh</span> gehört zu jedem Herbst.</q><button class="say" aria-label="Phát âm Fernweh"><svg class="i"><use href="#i-audio"/></svg></button></div>
+      </section>
+      <section>
+        <div class="lbl">Bảng số liệu</div>
+        <h3>Sổ từ hôm nay</h3>
+        <table class="ticker">
+          <tr><td><b>412</b>Đã lưu</td><td><span class="up">▲ 9 tuần này</span></td></tr>
+          <tr><td><b>158</b>Thuộc vững</td><td><span class="up">▲ 4</span></td></tr>
+          <tr><td><b>63</b>Đã biết</td><td><span class="small">không đổi</span></td></tr>
+          <tr><td><b>21</b>Từ khó</td><td><span class="down">▼ cần ôn thêm</span></td></tr>
+        </table>
+        <a class="more" href="#" style="display:inline-block;margin-top:14px">Mở sổ từ</a>
+      </section>
+      <section>
+        <div class="lbl">Ô chữ của ngày</div>
+        <h3>Từ của ngày</h3>
+        <div class="flip" data-flip tabindex="0" role="button" aria-label="Lật thẻ từ của ngày">
+          <div class="in">
+            <div class="face"><div class="lbl">Tính từ · EN</div><div class="hw">ubiquitous</div><div class="def">/juːˈbɪkwɪtəs/<br><i>Gợi ý:</i> Smartphones are now ___.</div><div class="hint">Bấm hoặc Space để lật</div></div>
+            <div class="face back"><div class="lbl">Đáp án</div><div class="hw">có mặt khắp nơi</div><div class="def">xuất hiện ở mọi nơi, rất phổ biến.<br><i>VD:</i> Smartphones are now <span class="hl">ubiquitous</span>.</div></div>
+          </div>
+        </div>
+        <div class="rate"><button class="r1">Quên<small>1 phút</small></button><button class="r2">Khó<small>6 phút</small></button><button class="r3">Trung bình<small>1 ngày</small></button><button class="r4">Dễ<small>4 ngày</small></button></div>
+      </section>
+    </div>
+  </main>
+  <div class="colophon"><span>Transaver Nhật Báo · in riêng cho từng người đọc</span><span>v4 · bản xem thử tĩnh, dữ liệu mẫu</span></div>
+</div>
+<script src="ui-preview-shared.js"></script>
+</body>
+</html>

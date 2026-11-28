@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Object Word (contract mục 3.1). Cần load sẵn dictionaryEntry và contexts_count để tránh N+1.
+ * Object Word (contract mục 3.1). Cần load sẵn dictionaryEntry, decks, latestContext và contexts_count để tránh N+1.
  *
  * @mixin UserWord
  */
@@ -36,6 +36,8 @@ class WordResource extends JsonResource
             'is_mastered' => $this->isMastered(),
             'lapses' => $this->lapses,
             'contexts_count' => (int) ($this->contexts_count ?? $this->contexts()->count()),
+            // v0.24: nên eager-load latestContext; nếu quên thì lazy-load (1 truy vấn).
+            'latest_context' => $this->latestContext ? new ContextResource($this->latestContext) : null,
             'deck_ids' => $this->decks->pluck('id')->sort()->values()->all(),
             // Ngày lưu theo múi giờ của người dùng (contract mục 3.11): web gom nhóm theo trường này.
             'saved_date' => $this->created_at?->copy()->setTimezone($request->user()?->timezone ?: config('learning.default_timezone'))->toDateString(),

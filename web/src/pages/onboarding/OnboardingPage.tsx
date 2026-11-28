@@ -65,7 +65,8 @@ export function OnboardingPage() {
     try {
       const res = await settingsApi.onboarding(body);
       qc.setQueriesData({ queryKey: ME_QUERY_KEY }, res.user);
-      qc.setQueryData(qk.settings, res.settings);
+      // active_theme có thể đổi theo cài đặt mới: tải lại cả response /settings
+      void qc.invalidateQueries({ queryKey: qk.settings });
       navigate('/', { replace: true });
     } catch (e) {
       setError((e as Error).message);

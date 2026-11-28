@@ -1,13 +1,20 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-tv-theme="teal">
   <head>
     <meta charset="utf-8" />
     <title>Transaver Word</title>
+    <!-- Màu theo theme: bản copy của brand/themes/themes.css (không sửa tay) -->
+    <link rel="stylesheet" href="../themes/themes.css" />
+    <!-- Token "giấy" v2 dẫn xuất từ token theme (docs/brand-v2-design.md mục 3) -->
+    <link rel="stylesheet" href="../themes/notebook.css" />
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <header>
-      <img id="wordmark" src="../icons/wordmark.svg" alt="Transaver Word" height="26" />
+      <span class="brand">
+        <img id="mark" src="../icons/mark.svg" alt="" width="26" height="26" />
+        <b>Transaver <em>Word</em></b>
+      </span>
       <div class="appearance" role="radiogroup" aria-label="Giao diện sáng/tối">
         <label title="Theo hệ thống">
           <input type="radio" name="appearance" value="system" aria-label="Theo hệ thống" />
@@ -23,6 +30,25 @@
         </label>
       </div>
     </header>
+
+    <!-- Tổng quan hôm nay (đã kết nối tài khoản): số từ đến hạn, mục tiêu, chuỗi ngày, từ vừa lưu -->
+    <section id="dash" class="dash" aria-label="Hôm nay" hidden>
+      <div class="kicker" id="dashDate"></div>
+      <h1 class="dash-title" id="dashTitle"></h1>
+      <div class="dash-meta">
+        <span class="meta streak" id="dashStreak" title="Chuỗi ngày học"></span>
+        <span class="meta points" id="dashPoints" title="Điểm học"></span>
+      </div>
+      <div class="goal">
+        <div class="goal-head"><span class="kicker">Mục tiêu hôm nay</span><span class="kicker" id="goalText"></span></div>
+        <div class="pages" id="goalPages" role="progressbar" aria-label="Tiến độ mục tiêu hôm nay"></div>
+      </div>
+      <div class="recent" id="recentBox" hidden>
+        <div class="kicker">Vừa lưu</div>
+        <ul class="recent-list" id="recentList"></ul>
+      </div>
+      <button id="openReview" type="button" class="primary block"></button>
+    </section>
 
     <section class="langs" aria-label="Cặp ngôn ngữ">
       <label>
@@ -46,11 +72,7 @@
       <div id="result" aria-live="polite" hidden></div>
     </section>
 
-    <label class="toggle">
-      <input id="showIcon" type="checkbox" />
-      <span>Hiện icon dịch khi bôi đen văn bản</span>
-    </label>
-    <label class="toggle toggle-next">
+    <label id="highlightSetting" class="toggle toggle-next" hidden>
       <input id="highlight" type="checkbox" />
       <span>Gạch chân từ đã lưu khi lướt web</span>
     </label>
@@ -75,9 +97,11 @@
     <script src="../src/config.js"></script>
     <script src="../src/icons.js"></script>
     <script src="../src/appearance.js"></script>
+    <script src="../src/theme.js"></script>
     <script src="../src/languages.js"></script>
     <script src="popup.js"></script>
     <script src="account.js"></script>
+    <script src="dash.js"></script>
     <script src="appearance.js"></script>
   </body>
 </html>

@@ -34,6 +34,16 @@ final class UserSettings
         return self::values($user)[$key] ?? null;
     }
 
+    /**
+     * Giá trị một khóa lưu nội bộ không có trong DefaultSettings (ví dụ seen_greetings), không trả ra API.
+     */
+    public static function stored(User $user, string $key, mixed $default = null): mixed
+    {
+        $stored = self::record($user)->settings ?? [];
+
+        return is_array($stored[$key] ?? null) && array_key_exists('value', $stored[$key]) ? $stored[$key]['value'] : $default;
+    }
+
     /** @return array<string, string> nguồn của từng khóa */
     public static function sources(User $user): array
     {

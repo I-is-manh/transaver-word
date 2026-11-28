@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="vi" data-tv-theme="christmas" data-tv-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transaver Reader Notebook</title>
+<link rel="stylesheet" href="../brand/themes/themes.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Transaver: "Sổ tay của người đọc" =====
+   Nhận diện lấy từ chính logo: cuốn sổ có dải đánh dấu trang + một dòng được tô vàng.
+   Motif riêng: vệt bút highlight vàng hoa cúc, ruy băng bookmark, mép giấy, số trang.
+   Font: Fraunces (tiêu đề, chất sách) + Be Vietnam Pro (font của designer Việt). */
+/* Mọi màu đều lấy từ token theme thật (brand/themes/themes.css) → đổi theme là đổi cả trang.
+   Chất "giấy" = surface pha một chút accent, nên mỗi theme có màu giấy riêng. */
+:root{
+  --paper:color-mix(in oklab,var(--surface-0) 90%,var(--accent) 10%);
+  --paper-2:color-mix(in oklab,var(--paper) 82%,var(--line-strong) 18%);
+  --sheet:color-mix(in oklab,var(--surface-1) 96%,var(--accent) 4%);
+  --ink-2:var(--ink-muted); --ink-3:color-mix(in oklab,var(--ink-muted) 78%,var(--surface-0));
+  --rule:color-mix(in oklab,var(--line) 80%,var(--accent) 20%);
+  --rule-2:color-mix(in oklab,var(--line) 60%,var(--line-strong) 40%);
+  --teal:var(--brand); --teal-deep:var(--brand-strong); --teal-tint:var(--brand-tint);
+  --mari:var(--accent); --mari-soft:color-mix(in oklab,var(--accent) 50%,transparent); --mari-tint:var(--accent-tint); --mari-ink:var(--accent-strong);
+  --again:var(--danger); --again-tint:color-mix(in oklab,var(--danger) 12%,var(--surface-1));
+  --hard-tint:var(--accent-tint);
+  --good-tint:var(--brand-tint);
+  --easy:var(--info);  --easy-tint:color-mix(in oklab,var(--info) 12%,var(--surface-1));
+  --shadow:color-mix(in oklab,var(--ink) 35%,transparent);
+  --spring:cubic-bezier(.34,1.45,.64,1);
+  --serif:"Fraunces",Georgia,serif; --sans:"Be Vietnam Pro",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--sans);background:var(--paper);
+  /* hạt giấy rất nhẹ */
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit}
+:focus-visible{outline:2.5px solid var(--teal);outline-offset:3px;border-radius:6px}
+.serif{font-family:var(--serif)}
+.kicker{font:600 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---- Vệt highlight: chữ ký thị giác của Transaver ---- */
+.hl{position:relative;white-space:nowrap;z-index:0}
+.hl::before{content:"";position:absolute;z-index:-1;left:-.18em;right:-.22em;top:.52em;bottom:.02em;
+  background:var(--mari-soft);border-radius:.18em .5em .3em .6em;transform:rotate(-1.4deg) skewX(-8deg);
+  transform-origin:left;animation:mark .7s .25s cubic-bezier(.6,.05,.3,1) both;opacity:.95}
+.hl.thin::before{top:.62em}
+@keyframes mark{from{transform:rotate(-1.4deg) skewX(-8deg) scaleX(0)}}
+
+/* ---- Header ---- */
+header.top{border-bottom:1px solid var(--rule);background:color-mix(in oklab,var(--paper) 90%,transparent);backdrop-filter:blur(6px);position:sticky;top:0;z-index:10}
+.bar{max-width:1160px;margin:auto;padding:12px 32px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand svg{width:30px;height:30px}
+.brand b{font:800 21px/1 var(--serif);letter-spacing:-.01em}
+.brand b em{font-style:italic;font-weight:400;color:var(--teal)}
+nav{display:flex;gap:4px}
+nav a{position:relative;padding:8px 12px;text-decoration:none;font-weight:500;color:var(--ink-2);border-radius:8px;z-index:0}
+nav a:hover{color:var(--ink);background:var(--paper-2)}
+nav a[aria-current]{color:var(--ink);font-weight:700}
+nav a[aria-current]::after{content:"";position:absolute;z-index:-1;left:8px;right:8px;bottom:9px;height:9px;background:var(--mari-soft);border-radius:2px 6px 3px 7px;transform:skewX(-10deg) rotate(-1deg)}
+.right{margin-left:auto;display:flex;align-items:center;gap:18px}
+.meta{display:flex;align-items:center;gap:6px;font-weight:600;font-variant-numeric:tabular-nums}
+.meta .i{width:18px;height:18px}
+.meta.st{color:var(--again)}
+.meta.pt{color:var(--mari-ink)}
+.me{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:var(--on-brand);font:600 15px var(--serif)}
+
+main{max-width:1160px;margin:0 auto;padding:0 32px 72px}
+
+/* ---- Hero ---- */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:center;padding:56px 0 44px}
+.hero h1{font:400 clamp(36px,4.6vw,58px)/1.08 var(--serif);letter-spacing:-.02em;margin:14px 0 18px}
+.hero h1 strong{font-weight:800}
+.hero p{font-size:18px;color:var(--ink-2);max-width:42ch;margin:0 0 30px}
+.cta{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 17px var(--sans);color:var(--on-brand);background:var(--teal);border:0;border-radius:12px;padding:15px 24px 15px 22px;cursor:pointer;
+  box-shadow:0 4px 0 var(--teal-deep),0 10px 24px -10px color-mix(in oklab,var(--brand) 55%,transparent);transition:transform .18s var(--spring),box-shadow .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--teal-deep),0 14px 28px -10px color-mix(in oklab,var(--brand) 55%,transparent)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--teal-deep)}
+.btn kbd{font:600 12px var(--sans);background:rgba(255,255,255,.18);border-radius:5px;padding:2px 7px;margin-left:4px}
+.tlink{font-weight:600;color:var(--teal);text-decoration:none;border-bottom:1.5px solid currentColor;padding-bottom:1px}
+.tlink:hover{color:var(--teal-deep)}
+
+/* Chồng thẻ "mẩu cắt từ web" */
+.pile{position:relative;height:330px}
+.clip{position:absolute;width:min(330px,100%);background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:20px 22px 18px;
+  box-shadow:0 1px 0 var(--rule-2),0 18px 30px -18px var(--shadow);transition:transform .35s var(--spring)}
+.clip .src{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-3);margin-bottom:10px}
+.fav{width:18px;height:18px;border-radius:4px;display:grid;place-items:center;font:700 10px var(--sans);color:#fff}
+.clip q{font:400 17px/1.5 var(--serif);quotes:none;color:var(--ink)}
+.clip .gloss{margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule-2);font-size:14px;color:var(--ink-2)}
+.clip .gloss b{color:var(--ink)}
+.pile{height:420px}
+.c1{right:44px;top:0;transform:rotate(2.5deg)}
+.c2{right:0;top:136px;transform:rotate(-2deg)}
+.c3{right:58px;top:272px;transform:rotate(1deg)}
+.pile:hover .c1{transform:rotate(5deg) translate(10px,-6px)}
+.pile:hover .c2{transform:rotate(-4deg) translate(-12px,0)}
+/* ruy băng bookmark như logo */
+.ribbon{position:absolute;top:-1px;right:22px;width:22px;height:40px;background:var(--teal);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+.count{position:absolute;left:0;bottom:6px;font:italic 400 15px var(--serif);color:var(--ink-3)}
+.count b{font:800 44px/1 var(--serif);font-style:normal;color:var(--ink);margin-right:6px;vertical-align:-6px}
+
+/* ---- Ledger: dải sổ cái, không dùng thẻ ---- */
+.ledger{display:grid;grid-template-columns:1.2fr 1fr .9fr;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.ledger > div{padding:22px 28px 24px}
+.ledger > div + div{border-left:1px solid var(--rule)}
+.ledger .kicker{display:flex;justify-content:space-between;margin-bottom:14px}
+.big{font:800 40px/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:lining-nums}
+.big small{font:400 18px var(--serif);color:var(--ink-3);letter-spacing:0}
+.sub{font-size:14px;color:var(--ink-2);margin-top:6px}
+
+/* tiến độ = mép các trang giấy */
+.pages{display:flex;gap:3px;height:34px;align-items:flex-end;margin-top:14px}
+.pages i{flex:1;height:100%;border-radius:2px 2px 0 0;background:var(--paper-2);border:1px solid var(--rule)}
+.pages i.on{background:var(--teal);border-color:var(--teal);animation:rise .4s var(--spring) both}
+.pages i.on:nth-child(5n){height:118%}
+@keyframes rise{from{transform:scaleY(.2);transform-origin:bottom}}
+
+/* streak = con dấu từng ngày */
+.week{display:flex;gap:8px;margin-top:14px}
+.day{flex:1;text-align:center;font-size:12px;font-weight:600;color:var(--ink-3)}
+.day span{display:grid;place-items:center;aspect-ratio:1;margin-bottom:5px;border-radius:50%;border:1.5px dashed var(--rule-2);color:transparent}
+.day.ok span{border:1.5px solid var(--again);color:var(--again);background:var(--again-tint);transform:rotate(-8deg)}
+.day.ok span svg{width:16px;height:16px}
+.day.today span{border:2px solid var(--ink);color:var(--ink)}
+.day.today{color:var(--ink)}
+
+/* level = chương sách */
+.chap{display:flex;align-items:baseline;gap:10px}
+.chap .big{font-style:italic;font-weight:600}
+.bm{position:relative;height:10px;margin-top:18px;background:var(--paper-2);border-radius:5px;border:1px solid var(--rule)}
+.bm b{position:absolute;inset:0 38% 0 0;background:var(--mari);border-radius:5px;animation:fill 1s .2s cubic-bezier(.6,.05,.3,1) both}
+.bm i{position:absolute;left:62%;top:-9px;width:14px;height:26px;background:var(--teal);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);transform:translateX(-50%)}
+@keyframes fill{from{right:100%}}
+
+/* ---- Mục lục số liệu ---- */
+.sec{display:flex;align-items:baseline;gap:14px;margin:56px 0 18px}
+.sec .no{font:italic 400 15px var(--serif);color:var(--ink-3)}
+.sec h2{font:600 28px/1.1 var(--serif);margin:0;letter-spacing:-.01em}
+.sec .line{flex:1;border-bottom:1px dotted var(--rule-2);transform:translateY(-6px)}
+.sec a{font-weight:600;font-size:14px;color:var(--teal);text-decoration:none;white-space:nowrap}
+.brand b,.meta{white-space:nowrap}
+
+.toc{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.toc a{display:block;text-decoration:none;padding:6px 26px 8px 0;margin-right:26px;border-right:1px solid var(--rule)}
+.toc a:last-child{border-right:0;margin-right:0}
+.toc .n{font:800 52px/1 var(--serif);letter-spacing:-.03em;display:flex;align-items:baseline;gap:8px}
+.toc .n svg{width:22px;height:22px;transform:translateY(-3px)}
+.toc .l{font-weight:700;margin-top:10px}
+.toc .d{font-size:14px;color:var(--ink-2)}
+.toc a:hover .l{text-decoration:underline;text-decoration-color:var(--mari);text-decoration-thickness:3px;text-underline-offset:4px}
+.t1 svg{color:var(--teal)} .t2 svg{color:var(--mari-ink)} .t3 svg{color:var(--ink-2)} .t4 svg{color:var(--again)}
+
+/* ---- Hàng dưới ---- */
+.row{display:grid;grid-template-columns:1.35fr 1fr;gap:48px}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:start;padding:18px 0;border-bottom:1px solid var(--rule)}
+.feed li:first-child{border-top:1px solid var(--rule)}
+.lang{font:600 11px/1 var(--sans);letter-spacing:.08em;padding:6px 7px;border-radius:4px;border:1px solid var(--rule-2);color:var(--ink-2);margin-top:4px}
+.feed .ctx{font:400 17px/1.5 var(--serif)}
+.feed .ctx .hl{font-weight:600}
+.feed .foot{display:flex;gap:12px;align-items:center;margin-top:6px;font-size:13px;color:var(--ink-3)}
+.feed .foot b{color:var(--ink-2);font-weight:600}
+.state{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px}
+.s-new{background:var(--easy-tint);color:var(--easy)} .s-learn{background:var(--mari-tint);color:var(--mari-ink)} .s-ok{background:var(--teal-tint);color:var(--teal-deep)}
+.say{width:44px;height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--sheet);color:var(--teal);cursor:pointer;display:grid;place-items:center;transition:background .2s}
+.say:hover{background:var(--teal-tint)}
+
+/* Từ điển: thẻ "từ của ngày" */
+.entry{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;position:relative;box-shadow:0 18px 30px -22px var(--shadow)}
+.entry::before{content:"";position:absolute;left:46px;top:0;bottom:0;border-left:1.5px solid color-mix(in oklab,var(--danger) 35%,var(--surface-1))}
+.flip{perspective:1100px;cursor:pointer}
+.flip .in{display:grid;transition:transform .5s var(--spring);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;padding:26px 26px 22px 66px;min-height:230px;
+  background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-position:0 58px}
+.back{transform:rotateY(180deg)}
+.hw{font:600 40px/1.1 var(--serif);letter-spacing:-.01em}
+.ipa{font-size:15px;color:var(--ink-3);margin:6px 0 16px}
+.ipa i{font-family:var(--serif);color:var(--teal)}
+.sense{font:400 17px/32px var(--serif)}
+.sense b{font-family:var(--sans);font-size:13px;color:var(--ink-3);margin-right:6px}
+.tap{position:absolute;right:16px;bottom:12px;font-size:12px;color:var(--ink-3)}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.rate button{font:600 15px var(--sans);padding:12px 4px 10px;border-radius:10px;cursor:pointer;background:var(--sheet);border:1px solid var(--rule-2);color:var(--ink);transition:transform .15s var(--spring);display:flex;flex-direction:column;align-items:center;gap:2px}
+.rate button small{font-size:11px;font-weight:500;color:var(--ink-3)}
+.rate button::before{content:"";width:22px;height:4px;border-radius:2px;margin-bottom:6px;background:var(--c)}
+.rate button:hover{background:var(--t)}
+.rate button:active{transform:translateY(2px)}
+.r1{--c:var(--again-border);--t:var(--again-tint);background:var(--again-bg);color:var(--again-fg);border-color:var(--again-border)} .r1 small{color:inherit;opacity:.8}
+.r2{--c:var(--mari);--t:var(--hard-tint)} .r4{--c:var(--easy);--t:var(--easy-tint)}
+.rate .r3{--c:var(--on-brand);background:var(--brand);color:var(--on-brand);border-color:var(--brand)} .rate .r3 small{color:inherit;opacity:.8} .rate .r3:hover{background:var(--brand-strong)}
+
+.colophon{max-width:1160px;margin:0 auto;padding:22px 32px 40px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:20px;color:var(--ink-3);font-size:13px}
+.colophon i{font-family:var(--serif)}
+
+@media (max-width:980px){
+  .hero,.row{grid-template-columns:1fr;gap:36px}
+  .ledger{grid-template-columns:1fr}.ledger > div + div{border-left:0;border-top:1px solid var(--rule)}
+  .toc{grid-template-columns:repeat(2,1fr);row-gap:28px}.toc a:nth-child(2){border-right:0;margin-right:0}
+  nav{display:none}
+}
+@media (max-width:560px){
+  .bar,main,.colophon{padding-left:16px;padding-right:16px}
+  .ledger > div{padding:20px 0}
+  .pile{height:auto;display:grid;gap:14px}
+  .clip{position:relative;inset:auto;width:100%}
+  .c1{transform:rotate(1.2deg)}.c2{transform:rotate(-1deg)}.c3{transform:none}
+  .brand b em{display:none}
+  .sec h2{font-size:24px}
+  .meta.pt{display:none}
+  .toc .n{font-size:40px}
+  .colophon{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+/* ---- Dòng báo dịp (theme theo dịp) ---- */
+.season{display:none;background:var(--brand);color:var(--on-brand);font-size:14px}
+.season .in{max-width:1160px;margin:auto;padding:8px 32px;display:flex;align-items:center;gap:10px}
+.season svg{width:18px;height:18px}
+.season b{font-family:var(--serif);font-style:italic;font-weight:600}
+.season button{margin-left:auto;background:none;border:1px solid color-mix(in oklab,var(--on-brand) 50%,transparent);color:inherit;border-radius:8px;padding:4px 10px;font:500 13px var(--sans);cursor:pointer}
+html[data-season] .season{display:block}
+html[data-tv-mode="dark"]{--mari-soft:color-mix(in oklab,var(--accent) 38%,transparent)}
+/* streak: lửa mặc định, hộp quà khi Giáng sinh */
+.gift{display:none}
+html[data-tv-theme="christmas"] .fire{display:none}
+html[data-tv-theme="christmas"] .gift{display:inline}
+/* tuyết: chỉ ở trang chủ, nằm sau nội dung, không bắt chuột */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:1}
+header.top{z-index:20}
+/* bộ chọn theme cho bản xem thử */
+.dock{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;gap:8px;align-items:center;background:var(--sheet);border:1px solid var(--rule-2);border-radius:14px;padding:8px;box-shadow:0 12px 30px -12px var(--shadow)}
+.dock label{font-size:12px;font-weight:600;color:var(--ink-3);padding-left:6px}
+.dock select{appearance:none;-webkit-appearance:none;font:500 14px var(--sans);color:var(--ink);background:var(--surface-1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--rule-2);border-radius:9px;padding:8px 36px 8px 12px;cursor:pointer;min-height:40px}
+.dock button{font:600 13px var(--sans);min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--rule-2);background:var(--surface-1);color:var(--ink);cursor:pointer}
+@media (max-width:560px){.season .in{padding:8px 16px}.dock{left:16px;right:16px}.dock select{flex:1}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M3 9h18M12 9v11.5"/><path d="M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6-.5 6-1.5S14 5 12 9Z" stroke="#D7263D"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></symbol>
+  <symbol id="i-streak" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-3 2-4 2.5-6.5 1.5 1.5 1.5 3 1.5 4 1.5-1.5 1.5-5 1-8Z"/></symbol>
+  <symbol id="i-xp" viewBox="0 0 24 24"><path d="m12 3 1.8 7.2L21 12l-7.2 1.8L12 21l-1.8-7.2L3 12l7.2-1.8Z"/></symbol>
+  <symbol id="i-review" viewBox="0 0 24 24"><rect x="8.5" y="3.5" width="12" height="15" rx="2"/><path d="M5 6.5V19a2 2 0 0 0 2 2h8.5"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-saved" viewBox="0 0 24 24"><path d="M7 3.5h10A1.5 1.5 0 0 1 18.5 5v15.5L12 16l-6.5 4.5V5A1.5 1.5 0 0 1 7 3.5Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-hard" viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.01"/><circle cx="12" cy="12" r="9"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="#" aria-label="Transaver Word, trang chủ">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 6H44A8 8 0 0 1 52 14V57L32 45L12 57V14A8 8 0 0 1 20 6Z" fill="#0F6E66"/><rect x="20" y="15" width="24" height="4" rx="2" fill="#fff"/><rect x="20" y="23" width="17" height="7" rx="3.5" fill="#F2A516"/><rect x="20" y="34" width="20" height="4" rx="2" fill="#fff"/></svg>
+      <b>Transaver <em>Word</em></b>
+    </a>
+    <nav aria-label="Chính">
+      <a href="#" aria-current="page">Trang chủ</a>
+      <a href="#">Ôn tập</a>
+      <a href="#">Từ của tôi</a>
+      <a href="#">Thống kê</a>
+      <a href="#">Cài đặt</a>
+    </nav>
+    <div class="right">
+      <span class="meta st" title="Chuỗi ngày học"><svg class="i fire"><use href="#i-streak"/></svg><svg class="i gift"><use href="#i-gift"/></svg>12 ngày</span>
+      <span class="meta pt" title="Điểm học"><svg class="i"><use href="#i-xp"/></svg>86 điểm</span>
+      <span class="me" aria-label="Tài khoản Mạnh">M</span>
+    </div>
+  </div>
+</header>
+<div class="season" role="status"><div class="in"><svg class="i"><use href="#i-snow"/></svg><span>Đang có dịp <b>Giáng sinh</b>: theme được bật tới hết 26/12. Mỗi buổi ôn là một món quà cho chính mình.</span><button type="button" onclick="this.closest('.season').remove()">Đã hiểu</button></div></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main style="position:relative;z-index:2">
+  <section class="hero">
+    <div>
+      <div class="kicker">Thứ Tư, 25 tháng 11</div>
+      <h1>Chào Mạnh, hôm nay có <strong class="hl">24 từ</strong> đang đợi bạn gặp lại.</h1>
+      <p>Toàn là từ bạn tự nhặt được khi đọc web. Ôn khoảng 6 phút, đúng lúc sắp quên là lúc nhớ lâu nhất.</p>
+      <div class="cta">
+        <button class="btn"><svg class="i"><use href="#i-review"/></svg>Bắt đầu ôn <kbd>Space</kbd></button>
+        <a class="tlink" href="#">Học 5 từ mới</a>
+      </div>
+    </div>
+
+    <div class="pile" aria-label="Một vài từ đang chờ ôn">
+      <article class="clip c1"><span class="ribbon"></span>
+        <div class="src"><span class="fav" style="background:#BB1919">B</span>bbc.com · 3 ngày trước</div>
+        <q>…a moment of pure <span class="hl thin">serendipity</span> on the night train.</q>
+        <div class="gloss"><b>serendipity</b>: sự tình cờ may mắn</div>
+      </article>
+      <article class="clip c2">
+        <div class="src"><span class="fav" style="background:#1F2937">N</span>nhk.or.jp · hôm qua</div>
+        <q>毎日<span class="hl thin">勉強</span>を続けることが大切です。</q>
+        <div class="gloss"><b>勉強 (benkyō)</b>: học tập</div>
+      </article>
+      <article class="clip c3">
+        <div class="src"><span class="fav" style="background:#0F6E66">L</span>lemonde.fr · 5 ngày trước</div>
+        <q>Une beauté <span class="hl thin">éphémère</span>, comme les cerisiers.</q>
+        <div class="gloss"><b>éphémère</b>: phù du, chóng tàn</div>
+      </article>
+    </div>
+  </section>
+
+  <section class="ledger" aria-label="Hôm nay">
+    <div>
+      <div class="kicker"><span>Mục tiêu hôm nay</span><span>17 / 25 thẻ</span></div>
+      <div class="big">68<small>%</small></div>
+      <div class="sub">Lật thêm <b>8 trang</b> nữa là xong mục tiêu.</div>
+      <div class="pages" aria-hidden="true">
+        <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+    </div>
+    <div>
+      <div class="kicker"><span>Chuỗi ngày học</span><span>Kỷ lục 31</span></div>
+      <div class="big">12 <small>ngày liên tiếp</small></div>
+      <div class="week">
+        <div class="day ok"><span><svg class="i"><use href="#i-check"/></svg></span>T5</div>
+        <div class="day ok"><span><svg class="i"><use href="#i-check"/></svg></span>T6</div>
+        <div class="day ok"><span><svg class="i"><use href="#i-check"/></svg></span>T7</div>
+        <div class="day ok"><span><svg class="i"><use href="#i-check"/></svg></span>CN</div>
+        <div class="day ok"><span><svg class="i"><use href="#i-check"/></svg></span>T2</div>
+        <div class="day ok"><span><svg class="i"><use href="#i-check"/></svg></span>T3</div>
+        <div class="day today"><span>•</span>Nay</div>
+      </div>
+    </div>
+    <div>
+      <div class="kicker"><span>Cấp độ</span><span>620 / 1000 XP</span></div>
+      <div class="chap"><span class="big">Chương 7</span></div>
+      <div class="sub">Còn 380 XP để sang chương 8.</div>
+      <div class="bm" aria-hidden="true"><b></b><i></i></div>
+    </div>
+  </section>
+
+  <div class="sec"><span class="no">01</span><h2>Sổ từ của bạn</h2><span class="line"></span><a href="#">Mở sổ →</a></div>
+  <section class="toc">
+    <a class="t1" href="#"><div class="n">412<svg class="i"><use href="#i-saved"/></svg></div><div class="l">Đã lưu</div><div class="d">+9 từ tuần này</div></a>
+    <a class="t2" href="#"><div class="n">158<svg class="i"><use href="#i-xp"/></svg></div><div class="l">Đã thuộc vững</div><div class="d">Nhớ chắc từ 21 ngày</div></a>
+    <a class="t3" href="#"><div class="n">63<svg class="i"><use href="#i-check"/></svg></div><div class="l">Đã biết</div><div class="d">Không cần ôn</div></a>
+    <a class="t4" href="#"><div class="n">21<svg class="i"><use href="#i-hard"/></svg></div><div class="l">Từ khó</div><div class="d">Hay quên, nên ôn thêm</div></a>
+  </section>
+
+  <div class="row">
+    <div>
+      <div class="sec"><span class="no">02</span><h2>Nhặt được khi đọc</h2><span class="line"></span><a href="#">Tất cả →</a></div>
+      <ul class="feed">
+        <li><span class="lang">EN</span>
+          <div><div class="ctx">Cities that thrive are the ones that stay <span class="hl thin">resilient</span> after every storm.</div>
+          <div class="foot"><b>theguardian.com</b><span>2 giờ trước</span><span class="state s-new">Mới</span></div></div>
+          <button class="say" aria-label="Phát âm resilient"><svg class="i"><use href="#i-audio"/></svg></button></li>
+        <li><span class="lang">KO</span>
+          <div><div class="ctx">그날의 풍경을 오래 <span class="hl thin">기억하다</span>.</div>
+          <div class="foot"><b>naver.com</b><span>hôm qua</span><span class="state s-ok">Thuộc</span></div></div>
+          <button class="say" aria-label="Phát âm 기억하다"><svg class="i"><use href="#i-audio"/></svg></button></li>
+        <li><span class="lang">DE</span>
+          <div><div class="ctx">Ein bisschen <span class="hl thin">Fernweh</span> gehört zu jedem Herbst.</div>
+          <div class="foot"><b>zeit.de</b><span>2 ngày trước</span><span class="state s-learn">Đang học</span></div></div>
+          <button class="say" aria-label="Phát âm Fernweh"><svg class="i"><use href="#i-audio"/></svg></button></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="sec"><span class="no">03</span><h2>Từ của ngày</h2><span class="line"></span></div>
+      <div class="entry flip" id="flip" tabindex="0" role="button" aria-label="Lật thẻ từ của ngày">
+        <div class="in">
+          <div class="face">
+            <div class="hw">ubiquitous</div>
+            <div class="ipa">/juːˈbɪkwɪtəs/ · <i>tính từ</i></div>
+            <div class="sense"><b>Gợi ý</b>Smartphones are now ___ in Vietnam.</div>
+          </div>
+          <div class="face back">
+            <div class="hw">có mặt khắp nơi</div>
+            <div class="ipa">ubiquitous · <i>tính từ</i></div>
+            <div class="sense"><b>1</b>xuất hiện ở mọi nơi, rất phổ biến</div>
+            <div class="sense"><b>VD</b>Smartphones are now <span class="hl thin">ubiquitous</span>.</div>
+          </div>
+        </div>
+        <span class="tap">Bấm hoặc Space để lật</span>
+      </div>
+      <div class="rate">
+        <button class="r1">Quên<small>1 phút</small></button>
+        <button class="r2">Khó<small>6 phút</small></button>
+        <button class="r3">Trung bình<small>1 ngày</small></button>
+        <button class="r4">Dễ<small>4 ngày</small></button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <span><i>Transaver Word</i>: sổ tay từ vựng của người đọc web.</span>
+  <span>Bản xem thử tĩnh, dữ liệu mẫu, chưa áp vào app thật.</span>
+</footer>
+
+<script>
+const f=document.getElementById('flip');const t=()=>f.classList.toggle('on');
+f.addEventListener('click',t);
+f.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();t()}});
+
+/* ---- bộ chọn theme (chỉ cho bản xem thử) ---- */
+const THEMES=[['teal','Teal Mực'],['sea','Biển Đêm'],['mist','Sương Sớm'],['grid','Giấy Kẻ Ô'],['ocean','Đại Dương'],['autumn','Mùa Thu'],['sakura','Anh Đào'],['firefly','Đom Đóm'],['starry','Đêm Sao'],['map','Bản Đồ Cổ'],['tet','Tết'],['mid-autumn','Trung Thu'],['halloween','Halloween'],['teachers-day','Ngày Nhà giáo'],['christmas','Giáng sinh']];
+const SEASON={tet:'Tết',  'mid-autumn':'Trung Thu',halloween:'Halloween','teachers-day':'Ngày Nhà giáo',christmas:'Giáng sinh'};
+const H=document.documentElement,q=new URLSearchParams(location.search);
+const dock=document.createElement('div');dock.className='dock';
+dock.innerHTML='<label for="th">Theme</label><select id="th">'+THEMES.map(([id,n])=>`<option value="${id}">${n}</option>`).join('')+'</select><button type="button" id="md"></button>';
+document.body.appendChild(dock);
+const sel=dock.querySelector('#th'),md=dock.querySelector('#md');
+function apply(id,mode){H.dataset.tvTheme=id;H.dataset.tvMode=mode;sel.value=id;md.textContent=mode==='dark'?'Tối':'Sáng';
+  if(SEASON[id])H.dataset.season=id;else delete H.dataset.season;startFx();}
+sel.onchange=()=>apply(sel.value,H.dataset.tvMode);
+md.onclick=()=>apply(H.dataset.tvTheme,H.dataset.tvMode==='dark'?'light':'dark');
+
+/* ---- tuyết rơi nhẹ (theme-system 5.11: ≤12 bông, 2–4.5px, 10–22px/s, mờ .55) ---- */
+const cv=document.getElementById('fx'),cx=cv.getContext('2d');let flakes=[],raf=0,last=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+function startFx(){cancelAnimationFrame(raf);cx.clearRect(0,0,cv.width,cv.height);flakes=[];
+  if(H.dataset.tvTheme!=='christmas'||reduce)return;size();
+  for(let k=0;k<12;k++)flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:2+Math.random()*2.5,v:10+Math.random()*12,p:Math.random()*6});
+  last=performance.now();raf=requestAnimationFrame(tick)}
+function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;cx.clearRect(0,0,innerWidth,innerHeight);
+  const dark=getComputedStyle(H).getPropertyValue('--surface-0').trim().match(/^#[0-3]/);
+  cx.fillStyle=dark?'rgba(255,255,255,.55)':'rgba(157,191,214,.55)';
+  for(const f of flakes){f.y+=f.v*dt;f.p+=dt;f.x+=Math.sin(f.p)*.25;if(f.y>innerHeight+6){f.y=-6;f.x=Math.random()*innerWidth}
+    cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+  raf=requestAnimationFrame(tick)}
+addEventListener('resize',()=>{if(flakes.length)size()});
+apply(q.get('theme')||'christmas',q.get('mode')||'light');
+</script>
+</body>
+</html>

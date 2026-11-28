@@ -131,7 +131,7 @@ class WordController extends Controller
     {
         return ($onlyTrashed ? UserWord::onlyTrashed() : UserWord::query())
             ->ownedBy($request->user())
-            ->with(['dictionaryEntry', 'decks'])
+            ->with(['dictionaryEntry', 'decks', 'latestContext'])
             ->withCount('contexts');
     }
 
@@ -140,11 +140,11 @@ class WordController extends Controller
     {
         $query = $withTrashed ? UserWord::withTrashed() : UserWord::query();
 
-        return $query->ownedBy($request->user())->with(['dictionaryEntry', 'decks'])->withCount('contexts')->findOrFail($id);
+        return $query->ownedBy($request->user())->with(['dictionaryEntry', 'decks', 'latestContext'])->withCount('contexts')->findOrFail($id);
     }
 
     private function reload(UserWord $word): UserWord
     {
-        return $word->load(['dictionaryEntry', 'decks'])->loadCount('contexts');
+        return $word->load(['dictionaryEntry', 'decks', 'latestContext'])->loadCount('contexts');
     }
 }

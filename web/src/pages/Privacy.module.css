@@ -7,8 +7,8 @@
   max-width: 720px;
   margin: 0 auto;
   padding: var(--space-6);
-  background: var(--surface-1);
-  border: 1px solid var(--line);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
   line-height: 26px;
 }

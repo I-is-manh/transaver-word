@@ -3,10 +3,18 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { FinishSessionResponse, ReviewMode } from '@/api/types';
 import { useAuth } from '@/auth/authContext';
 import { Button } from '@/components/Button';
-import { Icon } from '@/components/Icon';
-import { ProgressBar, Stat } from '@/components/ui';
+import {
+  BigNumber,
+  ChapterBar,
+  ChapterTitle,
+  Highlight,
+  Ledger,
+  LedgerCell,
+  LedgerSub,
+} from '@/components/notebook';
+import { UiIcon } from '@/components/UiIcon';
 import { effects } from '@/lib/effects';
-import { formatDuration, formatPercent } from '@/lib/format';
+import { formatDuration, formatNumber } from '@/lib/format';
 import { readLocal, writeLocal } from '@/lib/storage';
 import styles from './Review.module.css';
 
@@ -75,47 +83,54 @@ export function ReviewSummary({
   return (
     <div className={styles.summary}>
       <div className={styles.summaryIcon} aria-hidden="true">
-        <Icon name="check" size={40} />
+        <UiIcon name="check" size={34} />
       </div>
+      <div className="tv-kicker">Buổi ôn kết thúc</div>
       <h1 className={styles.summaryTitle}>
         {today.goal_met ? 'Xong mục tiêu hôm nay!' : 'Hoàn thành buổi ôn'}
       </h1>
-      <p className={styles.summaryLead}>{lead}</p>
+      <p className={styles.summaryLead}>
+        {summary.xp_earned > 0 && (
+          <>
+            Bạn nhận <Highlight as="strong">+{summary.xp_earned} XP</Highlight>.{' '}
+          </>
+        )}
+        {lead}
+      </p>
 
-      <div className={styles.summaryStats}>
-        <Stat
-          label="Thẻ đã ôn"
-          value={summary.cards_reviewed}
-          hint={`${summary.new_cards} từ mới`}
-        />
-        <Stat
-          label="Nhớ đúng"
-          value={formatPercent(accuracy)}
-          hint={`${summary.correct_count} thẻ`}
-        />
-        <Stat label="XP nhận được" value={`+${summary.xp_earned}`} hint={`Cấp ${xp.level}`} />
-        <Stat label="Thời gian" value={formatDuration(summary.duration_seconds)} />
-      </div>
+      <Ledger label="Kết quả buổi ôn" className={styles.summaryLedger}>
+        <LedgerCell kicker="Thẻ đã ôn">
+          <BigNumber>{summary.cards_reviewed}</BigNumber>
+          <LedgerSub>{summary.new_cards} từ mới</LedgerSub>
+        </LedgerCell>
+        <LedgerCell kicker="Nhớ đúng">
+          <BigNumber unit="%">{Math.round(accuracy * 100)}</BigNumber>
+          <LedgerSub>{summary.correct_count} thẻ</LedgerSub>
+        </LedgerCell>
+        <LedgerCell kicker="Thời gian">
+          <BigNumber className={styles.summaryTime}>
+            {formatDuration(summary.duration_seconds)}
+          </BigNumber>
+        </LedgerCell>
+      </Ledger>
 
-      <div className={styles.summaryRow}>
-        <div className={styles.streakBox}>
-          <Icon name="streak" size={28} />
-          <div>
-            <strong>{streak.current} ngày liên tiếp</strong>
-            <span>
-              {streak.freezes_available > 0
-                ? `Có ${streak.freezes_available} thẻ đóng băng giữ chuỗi khi bạn bận`
-                : 'Học đều 7 ngày để nhận thẻ đóng băng'}
-            </span>
-          </div>
-        </div>
-        <div className={styles.levelBox}>
-          <span>
-            Cấp {xp.level} · còn {xp.xp_to_next_level} XP lên cấp {xp.level + 1}
-          </span>
-          <ProgressBar value={xp.level_progress} label="Tiến độ lên cấp" />
-        </div>
-      </div>
+      <Ledger label="Chuỗi ngày và chương" className={styles.summaryLedger2}>
+        <LedgerCell kicker="Chuỗi ngày học" aside={`Kỷ lục ${streak.longest}`}>
+          <BigNumber unit=" ngày liên tiếp">{streak.current}</BigNumber>
+          <LedgerSub>
+            {streak.freezes_available > 0
+              ? `Có ${streak.freezes_available} thẻ đóng băng giữ chuỗi khi bạn bận.`
+              : 'Học đều 7 ngày để nhận thẻ đóng băng.'}
+          </LedgerSub>
+        </LedgerCell>
+        <LedgerCell kicker="Cấp độ" aside={`${formatNumber(xp.total)} XP`}>
+          <ChapterTitle level={xp.level} />
+          <LedgerSub>
+            Còn {formatNumber(xp.xp_to_next_level)} XP để sang chương {xp.level + 1}.
+          </LedgerSub>
+          <ChapterBar progress={xp.level_progress} label="Tiến độ sang chương mới" />
+        </LedgerCell>
+      </Ledger>
 
       {!today.goal_met && today.due_remaining > 0 && (
         <p className={styles.summaryNote}>Còn {today.due_remaining} từ đến hạn hôm nay.</p>

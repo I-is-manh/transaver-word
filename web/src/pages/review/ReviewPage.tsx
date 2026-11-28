@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { reviewApi, settingsApi } from '@/api/endpoints';
@@ -13,14 +13,19 @@ import type {
 import { Button } from '@/components/Button';
 import { useToast } from '@/components/toastContext';
 import { useRewards } from '@/components/useRewards';
-import { EmptyState, ErrorState, ProgressBar, Skeleton } from '@/components/ui';
+import { PageProgress } from '@/components/notebook';
+import { EmptyState, ErrorState, Skeleton } from '@/components/ui';
 import { qk } from '@/lib/queryKeys';
 import { uuid } from '@/lib/uuid';
 import { ChoiceView, FlashcardView, RatingButtons, TypingView } from './cards';
-import { playFeedback, sameAnswer, type Outcome } from './reviewUtils';
+import { motionAllowed, playFeedback, sameAnswer, type Outcome } from './reviewUtils';
 import { ReviewSummary } from './ReviewSummary';
 import { useAnswerQueue } from './useAnswerQueue';
 import styles from './Review.module.css';
+import { canPronounce, speakWord, stopSpeaking } from '@/lib/speech';
+
+/** Thời gian giữ thẻ flashcard vừa chấm để hiệu ứng đúng/sai kịp hiện */
+const FEEDBACK_MS = 450;
 
 const DEFAULT_DISPLAY = { phonetic: true, english_definition: false, context_sentence: true };
 
@@ -28,6 +33,10 @@ type Phase =
   | { kind: 'question' }
   | { kind: 'flipped' } // flashcard đã lật, chờ chấm 1–4
   | { kind: 'answered'; outcome: Outcome; picked: string | null };
+
+/** Được phát âm ở trạng thái hiện tại: cloze/dictation chỉ sau khi trả lời (tránh lộ đáp án) */
+const pronounceAllowed = (c: Card, kind: Phase['kind']) =>
+  !(c.exercise_type === 'cloze' || c.exercise_type === 'dictation') || kind === 'answered';
 
 export function ReviewPage() {
   const [params] = useSearchParams();
@@ -40,7 +49,8 @@ export function ReviewPage() {
 
   const settings = useQuery({
     queryKey: qk.settings,
-    queryFn: () => settingsApi.get().then((r) => r.settings),
+    queryFn: settingsApi.get,
+    select: (r) => r.settings,
     staleTime: 60_000,
   });
   const display = settings.data?.card_display ?? DEFAULT_DISPLAY;
@@ -92,6 +102,10 @@ export function ReviewPage() {
 
   const cards = start?.cards ?? [];
   const card: Card | undefined = cards[index];
+
+  // Đổi thẻ hoặc rời màn ôn: dừng âm thanh cũ, không phát chồng
+  const cardKey = card ? `${card.card_id}-${index}` : '';
+  useEffect(() => () => stopSpeaking(), [cardKey]);
 
   const finish = useCallback(async () => {
     if (!start || finishing) return;
@@ -154,11 +168,25 @@ export function ReviewPage() {
   }, [index, cards.length, finish]);
 
   /** Flashcard: chấm 1–4. Bài có đúng/sai: sau khi đúng, chấm 2–4. */
+  const advancing = useRef(false);
   const rate = useCallback(
     (rating: Rating) => {
-      if (!card) return;
+      if (!card || advancing.current) return;
       if (card.exercise_type === 'flashcard') {
         submit(rating, null, null);
+        // Khoảnh khắc 4/5: "Trung bình"/"Dễ" là đúng, "Quên" là sai (theme-system 4.2). Cho hiệu ứng chạy
+        // một nhịp ngắn trên thẻ vừa chấm rồi mới sang thẻ sau; tắt chuyển động thì sang ngay.
+        if (rating !== 2) {
+          playFeedback(cardRef.current, rating >= 3);
+          if (motionAllowed()) {
+            advancing.current = true;
+            window.setTimeout(() => {
+              advancing.current = false;
+              next();
+            }, FEEDBACK_MS);
+            return;
+          }
+        }
       } else if (phase.kind === 'answered' && phase.outcome.correct) {
         submit(rating, true, phase.outcome.answer);
       }
@@ -186,13 +214,20 @@ export function ReviewPage() {
     [card, phase, answer],
   );
 
-  // Phím tắt: Space lật, 1–4 đánh giá/chọn, Enter = Được hoặc Tiếp tục
+  // Phím tắt: Space lật, 1–4 đánh giá/chọn, Enter = Trung bình hoặc Tiếp tục, P = phát âm
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!card || result || e.altKey || e.ctrlKey || e.metaKey) return;
       const typing =
         e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
       const type = card.exercise_type;
+      if ((e.key === 'p' || e.key === 'P') && !typing) {
+        if (pronounceAllowed(card, phase.kind) && canPronounce(card.word)) {
+          e.preventDefault();
+          speakWord(card.word);
+        }
+        return;
+      }
       if (type === 'flashcard') {
         if (phase.kind === 'question' && (e.key === ' ' || e.key === 'Enter') && !typing) {
           e.preventDefault();
@@ -228,8 +263,6 @@ export function ReviewPage() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [card, phase, result, rate, pick, next]);
-
-  const progress = useMemo(() => (cards.length ? index / cards.length : 0), [index, cards.length]);
 
   // ---------------------------------------------------------------- render
 
@@ -270,7 +303,12 @@ export function ReviewPage() {
             Kết thúc
           </Button>
         </div>
-        <ProgressBar value={progress} label="Tiến độ buổi ôn" />
+        <PageProgress
+          done={Math.min(index, cards.length)}
+          total={cards.length}
+          max={40}
+          label="Tiến độ buổi ôn"
+        />
         {start.overload && (
           <p className={styles.notice}>Hôm nay nhiều từ cần ôn, tạm chưa thêm từ mới.</p>
         )}
@@ -335,7 +373,7 @@ export function ReviewPage() {
       </div>
       <p className={styles.shortcuts}>
         Phím tắt: <kbd>Space</kbd> lật thẻ · <kbd>1</kbd>–<kbd>4</kbd> chọn / đánh giá ·{' '}
-        <kbd>Enter</kbd> Được hoặc Tiếp tục
+        <kbd>Enter</kbd> Trung bình hoặc Tiếp tục · <kbd>P</kbd> phát âm
       </p>
     </div>
   );

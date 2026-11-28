@@ -7,23 +7,31 @@ use App\Http\Requests\Settings\OnboardingRequest;
 use App\Http\Requests\Settings\UpdateSettingsRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\ThemeService;
 use App\Support\UserSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /** Cài đặt và onboarding (contract mục 6.1, 6.2). */
 class SettingsController extends Controller
 {
+    public function __construct(private readonly ThemeService $themes) {}
+
     public function show(Request $request): JsonResponse
     {
-        return response()->json(['settings' => self::present($request->user())]);
+        return $this->respond($request->user());
     }
 
     public function update(UpdateSettingsRequest $request): JsonResponse
     {
         $user = $request->user();
         $data = $request->validated();
+
+        if (array_key_exists('theme', $data)) {
+            $this->assertThemeSelectable($user, $data['theme']);
+        }
 
         DB::transaction(function () use ($user, $data) {
             if (array_key_exists('timezone', $data)) {
@@ -48,7 +56,35 @@ class SettingsController extends Controller
             UserSettings::put($user, $data, 'user');
         });
 
-        return response()->json(['settings' => self::present($user->fresh())]);
+        return $this->respond($user->fresh());
+    }
+
+    /**
+     * Không tồn tại hoặc theme dịp → 422; premium chưa mở khóa → 403 (contract mục 6.2).
+     * Superadmin chọn được mọi theme, kể cả theme dịp (mục 6.5).
+     */
+    private function assertThemeSelectable(User $user, string $id): void
+    {
+        $theme = ThemeService::find($id);
+        if ($theme === null) {
+            throw ValidationException::withMessages(['theme' => __('themes.not_found')]);
+        }
+        if ($this->themes->isSelectable($user, $id)) {
+            return;
+        }
+        if ($theme['tier'] === ThemeService::TIER_SEASONAL) {
+            throw ValidationException::withMessages(['theme' => __('themes.seasonal_not_selectable')]);
+        }
+
+        throw ValidationException::withMessages(['theme' => __('themes.locked')])->status(403);
+    }
+
+    private function respond(User $user): JsonResponse
+    {
+        return response()->json([
+            'settings' => $this->present($user),
+            'active_theme' => $this->themes->active($user),
+        ]);
     }
 
     /**
@@ -80,12 +116,12 @@ class SettingsController extends Controller
 
         return response()->json([
             'user' => new UserResource($user),
-            'settings' => self::present($user),
+            'settings' => $this->present($user),
         ]);
     }
 
     /** @return array<string, mixed> object Settings (giá trị phẳng, không có source) */
-    public static function present(User $user): array
+    private function present(User $user): array
     {
         $values = UserSettings::values($user);
 
@@ -106,6 +142,12 @@ class SettingsController extends Controller
             'weekly_report' => (bool) $values['weekly_report'],
             // User cũ chưa có khóa này hoặc giá trị lạ → "system" (contract mục 6.4).
             'appearance' => in_array($values['appearance'], ['system', 'light', 'dark'], true) ? $values['appearance'] : 'system',
+            // Theme đã chọn nhưng không còn hợp lệ (bị bỏ, chưa mở khóa) → teal (contract mục 6.5).
+            'theme' => $this->themes->chosen($user),
+            'motion' => (bool) $values['motion'],
+            'seasonal_theme' => (bool) $values['seasonal_theme'],
+            // Giá trị lạ trong DB → "off" (contract mục 6.1).
+            'auto_pronounce' => in_array($values['auto_pronounce'], ['off', 'show', 'answer'], true) ? $values['auto_pronounce'] : 'off',
         ];
     }
 }

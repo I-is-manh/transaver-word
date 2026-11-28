@@ -8,6 +8,7 @@ import { useAuth } from '@/auth/authContext';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
+import { HighlightedSentence } from '@/components/notebook';
 import { Segmented } from '@/components/Segmented';
 import { UiIcon } from '@/components/UiIcon';
 import { useToast } from '@/components/toastContext';
@@ -21,7 +22,8 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { useDebounced } from '@/lib/useDebounced';
-import { formatDue } from '@/lib/format';
+import { domainOf, formatDue } from '@/lib/format';
+import { sentenceIsWord } from '@/lib/sentence';
 import { qk } from '@/lib/queryKeys';
 import { speakWord } from '@/lib/speech';
 import {
@@ -479,7 +481,7 @@ function WordRow({
             <Icon name="audio" size={16} />
           </button>
           <div>
-            <Link to={`/words/${word.id}`} className={styles.wordLink}>
+            <Link to={`/words/${word.id}`} className={styles.wordLink} lang={word.source_lang}>
               {word.text}
             </Link>
             {(word.phonetic || word.kind === 'phrase') && (
@@ -488,8 +490,25 @@ function WordRow({
           </div>
         </div>
       </td>
-      <td className={word.meaning ? undefined : styles.muted}>
-        {word.meaning ?? 'Chưa chọn nghĩa'}
+      <td>
+        <div className={word.meaning ? styles.meaningText : styles.muted}>
+          {word.meaning ?? 'Chưa chọn nghĩa'}
+        </div>
+        {word.latest_context && !sentenceIsWord(word.latest_context.sentence, word.text) && (
+          <div className={styles.ctxLine}>
+            <span className={styles.ctxSentence} lang={word.source_lang}>
+              <HighlightedSentence
+                sentence={word.latest_context.sentence}
+                offset={word.latest_context.word_offset}
+                length={word.latest_context.word_length}
+                text={word.text}
+              />
+            </span>
+            {domainOf(word.latest_context.page_url) && (
+              <span className={styles.ctxSource}>{domainOf(word.latest_context.page_url)}</span>
+            )}
+          </div>
+        )}
       </td>
       <td>
         <div className={styles.statusCell}>

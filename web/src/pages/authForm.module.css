@@ -11,6 +11,6 @@
   border-radius: var(--radius-md);
   border: 1px solid var(--danger);
   color: var(--danger);
-  background: var(--surface-1);
+  background: var(--sheet);
   font-size: 14px;
 }

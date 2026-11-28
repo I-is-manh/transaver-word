@@ -23,7 +23,7 @@
 .back {
   min-height: 32px;
   padding: 0 var(--space-3);
-  background: var(--surface-1);
+  background: var(--sheet);
   color: var(--ink);
   border-color: var(--on-accent);
 }

@@ -43,6 +43,13 @@ return [
         'level_base' => 50,
     ],
 
+    // Điểm học để đổi theme (contract mục 6.5): +daily mỗi ngày được tính vào streak (không tính ngày
+    // dùng thẻ đóng băng), thêm thưởng khi current streak chạm đúng mốc.
+    'points' => [
+        'daily' => 1,
+        'milestones' => [7 => 5, 30 => 15, 100 => 50],
+    ],
+
     // Buổi ôn dài hơn mức này (giây) chỉ tính bằng mức này (người dùng để tab mở rồi quên).
     'max_session_seconds' => 2 * 60 * 60,
 

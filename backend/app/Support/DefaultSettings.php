@@ -24,6 +24,12 @@ final class DefaultSettings
             'card_display' => ['phonetic' => true, 'english_definition' => false, 'context_sentence' => true],
             'weekly_report' => true,
             'appearance' => 'system',
+            // Contract mục 6.5
+            'theme' => 'teal',
+            'motion' => true,
+            'seasonal_theme' => true,
+            // Contract mục 5.1, 6.1: tự phát âm khi ôn
+            'auto_pronounce' => 'off',
         ];
     }
 

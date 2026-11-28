@@ -8,8 +8,10 @@ use App\Http\Controllers\Api\DictionaryController;
 use App\Http\Controllers\Api\ImpersonationController;
 use App\Http\Controllers\Api\MotivationController;
 use App\Http\Controllers\Api\ReviewController;
+use App\Http\Controllers\Api\SeasonController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\StatsController;
+use App\Http\Controllers\Api\ThemeController;
 use App\Http\Controllers\Api\WordContextController;
 use App\Http\Controllers\Api\WordController;
 use App\Http\Controllers\Api\WordGroupController;
@@ -20,6 +22,9 @@ use Illuminate\Support\Facades\Route;
 // docs/api-contract.md
 
 Route::get('/health', fn () => response()->json(['ok' => true]));
+
+// Lịch dịp lễ, công khai (mục 6.5)
+Route::get('/seasons', [SeasonController::class, 'index']);
 
 // Đăng nhập Google: GET /auth/google/redirect và /auth/google/callback nằm ở routes/web.php (mục 2.6).
 Route::prefix('auth')->group(function () {
@@ -65,6 +70,11 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/stats/summary', [StatsController::class, 'summary']);
     Route::get('/today', [StatsController::class, 'today']);
     Route::delete('/account', [AccountController::class, 'destroy'])->middleware('not_impersonating');
+
+    // Theme, điểm học, theme theo dịp (mục 6.5)
+    Route::get('/themes', [ThemeController::class, 'index']);
+    Route::post('/themes/{id}/unlock', [ThemeController::class, 'unlock'])->where('id', '[a-z0-9-]+');
+    Route::post('/seasons/{key}/greeting-seen', [SeasonController::class, 'greetingSeen'])->where('key', '[a-z0-9-]+');
     Route::post('/impersonation/stop', [ImpersonationController::class, 'stop']);
 
     // Deck (mục 7)

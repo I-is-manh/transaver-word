@@ -1,0 +1,61 @@
+/*
+ * Bổ sung cho brand/themes/effects.css trong web app (không sửa bản mẫu).
+ * Lớp phủ ăn mừng / lời chào dịp: chữ và biểu tượng nằm trong một khung nền surface-1 để đọc rõ trên
+ * mọi nội dung trang (FE-14.1). Hạt vẫn bay phía trên khung (canvas z-index 40 > lớp phủ 30).
+ */
+.tv-overlay {
+  background: color-mix(in srgb, var(--surface-0) 72%, transparent);
+  backdrop-filter: blur(3px);
+  cursor: pointer;
+}
+
+.tv-overlay__box {
+  min-width: min(320px, calc(100vw - 32px));
+  max-width: min(440px, calc(100vw - 32px));
+  padding: var(--space-5) var(--space-6, 32px);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.16);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tv-mode='light']) .tv-overlay__box {
+    box-shadow: 0 18px 48px rgb(0 0 0 / 0.5);
+  }
+}
+:root[data-tv-mode='dark'] .tv-overlay__box {
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.5);
+}
+
+/* Khoảng cách rõ giữa biểu tượng và tiêu đề */
+.tv-overlay__icon {
+  margin-bottom: var(--space-2);
+}
+
+.tv-overlay__title {
+  font-size: 22px;
+  line-height: 1.3;
+}
+.tv-overlay__sub {
+  line-height: 1.5;
+}
+
+/*
+ * Đổi theme không được đổi bố cục (theme-system mục 1.5, 13): mọi kiểu thanh tiến độ chiếm cùng
+ * 12px như 'fill'. Kiểu cao hơn (cành cây 14px, nét bút 14px, đường đi 16px) bù bằng lề âm,
+ * phần vẽ vẫn hiện đủ (overflow: visible).
+ */
+.tv-progress[data-tv-progress='branch-grow'],
+.tv-progress[data-tv-progress='pencil-line'] {
+  margin-block: -1px;
+}
+.tv-progress[data-tv-progress='route'] {
+  margin-block: -2px;
+}
+
+/* Nền tĩnh của theme (giấy ô ly, giấy da) vẽ trên <html>.tv-page (chỉ trang chủ): body trong suốt
+   để lộ nền đó; ngoài trang chủ body vẫn tô surface-0 như cũ. */
+.tv-page body {
+  background: transparent;
+}

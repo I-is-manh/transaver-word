@@ -5,11 +5,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError } from '@/api/client';
 import { AuthProvider } from '@/auth/AuthProvider';
 import { AppearanceProvider } from '@/components/AppearanceProvider';
+import { ThemeProvider } from '@/components/ThemeProvider';
 import { ToastProvider } from '@/components/Toast';
 import { App } from './App';
 // Nguồn màu duy nhất: sinh từ brand/themes/themes.json, không chép lại mã màu.
 import '@brand/themes/themes.css';
 import '@brand/themes/effects.css';
+import '@/styles/fx.css';
 import './styles/global.css';
 
 const queryClient = new QueryClient({
@@ -40,7 +42,9 @@ void enableMocks().then(() => {
           <ToastProvider>
             <AuthProvider>
               <AppearanceProvider>
-                <App />
+                <ThemeProvider>
+                  <App />
+                </ThemeProvider>
               </AppearanceProvider>
             </AuthProvider>
           </ToastProvider>

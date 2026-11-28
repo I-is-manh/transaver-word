@@ -27,6 +27,7 @@ class UserProgress extends Model
         'longest_streak' => 0,
         'freezes_available' => 0,
         'total_xp' => 0,
+        'points_balance' => 0,
     ];
 
     protected function casts(): array

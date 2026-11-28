@@ -2,7 +2,7 @@
 
 > **Nguồn sự thật duy nhất** giữa Back-end (`backend/`) và Front-end (`web/`, `extension/`). Chỉ orchestrator sửa file này. Thấy chỗ thiếu hoặc mâu thuẫn: gửi `[QUESTION]` cho orchestrator, không tự đoán.
 >
-> Phiên bản: **v0.17** (09/11/2026) · Phạm vi: **toàn bộ** 16 chức năng Phải có + 11 chức năng Tốt nếu có (giai đoạn 1–6).
+> Phiên bản: **v0.24** (26/11/2026) · Phạm vi: **toàn bộ** 16 chức năng Phải có + 11 chức năng Tốt nếu có (giai đoạn 1–6).
 >
 > Liên quan: [orchestration-plan.md](orchestration-plan.md), [database-redesign.html](database-redesign.html)
 
@@ -198,6 +198,11 @@ Chủ sản phẩm chốt 09/11/2026: **chưa xác minh vẫn dùng app bình th
   "is_mastered": false,               // fsrs_state = 2 và stability >= 21
   "lapses": 0,
   "contexts_count": 1,
+  "latest_context": {                  // v0.24: câu ngữ cảnh lưu gần nhất (object Context mục 3.2); null nếu không có
+    "id": 7, "sentence": "…", "word_offset": 12, "word_length": 9,
+    "page_title": "…", "page_url": "https://www.bbc.com/…", "meaning": null, "meaning_source": null,
+    "created_at": "2026-11-08T14:03:00Z"
+  },
   "deck_ids": [],                     // deck chứa từ này (giai đoạn 5)
   "created_at": "2026-11-08T14:03:00Z",
   "updated_at": "2026-11-08T14:03:00Z",
@@ -424,9 +429,11 @@ Không tìm thấy hoặc ngôn ngữ không hỗ trợ → `200 { "entry": null
 | `listening` | 5 | Nghe phát âm, chọn đúng nghĩa trong 4 đáp án | Client so với `answer_key` |
 | `dictation` | 5 | Nghe phát âm, gõ lại từ | Client so với `answer_text` |
 
-- **4 mức `rating`:** `1` Quên · `2` Khó · `3` Được · `4` Dễ.
-- **Bài có đúng/sai** (mọi dạng trừ flashcard): sai → client gửi `rating = 1`. Đúng → hiện 3 nút **Khó / Được / Dễ** để người dùng tự đánh giá độ khó, mặc định chọn sẵn "Được" (Enter = Được).
+- **4 mức `rating`:** `1` Quên · `2` Khó · `3` Trung bình · `4` Dễ (chữ hiển thị đổi từ "Được" sang "Trung bình" ngày 15/11/2026; giá trị không đổi).
+- **Bài có đúng/sai** (mọi dạng trừ flashcard): sai → client gửi `rating = 1`. Đúng → hiện 3 nút **Khó / Trung bình / Dễ** để người dùng tự đánh giá độ khó, mặc định chọn sẵn "Trung bình" (Enter = Trung bình).
 - Phát âm: dùng `word.audio_url`. Không có thì FE dùng `speechSynthesis` của trình duyệt (`lang = source_lang`).
+- **Nút phát âm trên mọi thẻ (v0.22):** flashcard cả hai mặt; `mcq`, `listening` lúc hỏi và sau khi trả lời; `cloze` **chỉ sau khi trả lời** (nghe trước sẽ lộ đáp án); `dictation` giữ nút nghe lớn lúc hỏi vì đó là đề bài, nút phát âm thường và phím `P` chỉ có sau khi trả lời. Câu ngữ cảnh có nút loa riêng (mặt sau flashcard, sau khi trả lời cloze). Máy không có giọng phù hợp thì tự phát âm và phím `P` cũng bỏ qua, không đọc bằng giọng sai thứ tiếng. Phím tắt `P` (không chạy khi đang gõ trong ô nhập). Máy không có giọng đọc cho `source_lang` và không có `audio_url` → nút mờ, tooltip "Máy chưa có giọng đọc tiếng …".
+- **Tự phát âm** theo `settings.auto_pronounce`: `off` (mặc định) · `show` (phát khi thẻ hiện, trừ `cloze`/`dictation` lúc chưa trả lời) · `answer` (phát ngay sau khi lật thẻ hoặc trả lời). **15/11/2026: chủ sản phẩm bỏ mục cài đặt này trên web.** Nút phát âm luôn có trên mỗi thẻ, không tự phát (tương đương `off`). Backend vẫn giữ trường `auto_pronounce` nhưng web không đọc, không ghi.
 - **Server chọn dạng bài cho từng thẻ**, trong các dạng người dùng bật (`settings.exercise_types`):
   - Từ mới (`fsrs_state = 0`): `flashcard`.
   - `stability < 7`: `mcq` hoặc `listening`.
@@ -560,7 +567,8 @@ Server: khóa dòng `user_words`, tính FSRS (FSRS-6, port từ ts-fsrs 5.2.3, b
   "current": 12, "longest": 30,
   "freezes_available": 1,             // tối đa max_freezes
   "last_active_date": "2026-11-08",
-  "today_done": true                  // hôm nay đã có ít nhất 1 lượt ôn
+  "today_done": true,                 // hôm nay đã có ít nhất 1 lượt ôn
+  "points_balance": 42                // điểm học còn lại để đổi theme (mục 6.5)
 }
 
 // Xp
@@ -591,7 +599,11 @@ API trả giá trị đã phẳng (không trả `source`). Server vẫn lưu `so
   "desired_retention": 0.9,                // 0.80–0.97
   "card_display": { "phonetic": true, "english_definition": false, "context_sentence": true },
   "weekly_report": true,
-  "appearance": "system"                   // "system" | "light" | "dark" (mục 6.4)
+  "appearance": "system",                  // "system" | "light" | "dark" (mục 6.4)
+  "theme": "teal",                         // theme người dùng chọn (mục 6.5). Chỉ theme miễn phí hoặc đã mở khóa
+  "motion": true,                          // false = tắt hiệu ứng chuyển động (mục 6.5)
+  "seasonal_theme": true,                  // false = không tự đổi theme theo dịp lễ (mục 6.5)
+  "auto_pronounce": "off"                  // "off" | "show" | "answer": tự phát âm khi ôn (mục 5.1)
 }
 ```
 
@@ -601,8 +613,8 @@ Mặc định khi đăng ký: như trên, nhưng `exercise_types = ["flashcard",
 
 | Endpoint | Request | Response |
 |---|---|---|
-| `GET /api/settings` 🔒 | | `200 { "settings": Settings }` |
-| `PATCH /api/settings` 🔒 | Một phần của `Settings`. Trường được gửi lên đánh dấu `source = "user"`. `card_display` gửi một phần thì gộp với giá trị cũ. `exercise_types` thiếu `flashcard` thì server tự thêm. `desired_retention` làm tròn 2 chữ số | `200 { "settings": Settings }`. Sai giá trị → `422` |
+| `GET /api/settings` 🔒 | | `200 { "settings": Settings, "active_theme": ActiveTheme }` (mục 6.5) |
+| `PATCH /api/settings` 🔒 | Một phần của `Settings`. Trường được gửi lên đánh dấu `source = "user"`. `card_display` gửi một phần thì gộp với giá trị cũ. `exercise_types` thiếu `flashcard` thì server tự thêm. `desired_retention` làm tròn 2 chữ số | `200 { "settings": Settings, "active_theme": ActiveTheme }`. Sai giá trị → `422`. `theme` chưa mở khóa → `403 errors.theme`; `theme` là theme dịp hoặc không tồn tại → `422 errors.theme` |
 | `POST /api/onboarding` 🔒 | `{ "goal": "exam"\|"work"\|"travel"\|"hobby", "level": "beginner"\|"intermediate"\|"advanced", "daily_minutes": 5\|10\|20 }` | `200 { "user": User, "settings": Settings }`. Đặt `onboarding_completed = true`. Gọi lại thì ghi đè các cài đặt có `source = "onboarding"`, không đụng cài đặt `source = "user"` |
 | `GET /api/stats/summary` 🔒 | | `200` (xem dưới) |
 | `GET /api/today` 🔒 | | `200 { "date", "studied": bool, "due_count": int, "reminder_time", "reminder_channels" }` (extension dùng để quyết định có hiện thông báo). `due_count` không tính từ mới |
@@ -636,6 +648,97 @@ Mặc định khi đăng ký: như trên, nhưng `exercise_types = ["flashcard",
 - Áp dụng: `system` → **không** đặt `data-tv-mode`; `light`/`dark` → đặt `data-tv-mode="light"|"dark"` cạnh `data-tv-theme` (xem `brand/themes/themes.css`). Mọi CSS tự viết thêm (web `global.css`, extension popup, khung dịch, highlight) phải theo cùng quy tắc: `@media (prefers-color-scheme: dark) { …:not([data-tv-mode="light"]) }` + `…[data-tv-mode="dark"]`. Logo/ảnh có bản tối cũng đổi theo chế độ thực tế, không chỉ theo `prefers-color-scheme`.
 - **Web:** nút chọn ở header (Hệ thống / Sáng / Tối), dùng được cả khi chưa đăng nhập; mục "Giao diện" trong `/settings`. Lưu ngay vào `localStorage` `tv.appearance` và áp dụng **trước khi React render** (script nhỏ trong `index.html`) để không nháy màu; đã đăng nhập thì `PATCH /settings { appearance }`. Khi tải settings từ server, giá trị server ghi đè `localStorage`.
 - **Extension:** popup có nút chọn giống web (đã kết nối thì `PATCH /settings` qua background, chưa kết nối thì chỉ lưu local). Giá trị lưu ở `chrome.storage.local` (`tvAppearance`), lấy từ `GET /settings` khi mở popup và mỗi lần làm mới settings. Khung dịch và thẻ highlight đang mở đổi ngay qua `chrome.storage.onChanged`. `web-bridge.js` báo `appearance` của web khi đổi để extension cập nhật ngay.
+
+### 6.5. Theme, điểm học, theme theo dịp
+
+Đặc tả thiết kế: [theme-system.md](theme-system.md). Kế hoạch: [theme-implementation-plan.md](theme-implementation-plan.md). **Không có mua bằng tiền**: theme chỉ mở bằng điểm học.
+
+**Danh sách theme và giá** (server là nguồn đúng, `backend/config/themes.php`):
+
+| Nhóm | Theme | Giá |
+|---|---|---|
+| `free` | `teal` (mặc định), `sea`, `mist` | 0, dùng ngay |
+| `premium` | `grid` 30 · `ocean` 40 · `autumn` 50 · `sakura` 50 · `firefly` 60 · `starry` 70 · `map` 80 | điểm học |
+| `seasonal` | `tet`, `mid-autumn`, `halloween`, `teachers-day`, `christmas` | không chọn được, tự bật trong dịp |
+
+**Điểm học** (sổ điểm `streak_point_ledger`, chỉ thêm, `UNIQUE (user_id, reason, ref)`; số dư `user_progress.points_balance` cập nhật cùng transaction):
+
+| Sự kiện | `reason` | `ref` | Điểm |
+|---|---|---|---|
+| Một ngày được tính vào streak (có ≥ 1 lượt ôn; ngày dùng thẻ đóng băng **không** tính) | `daily` | `2026-11-14` | +1 |
+| `current` streak chạm 7 / 30 / 100 | `milestone_7` / `milestone_30` / `milestone_100` | ngày chạm mốc | +5 / +15 / +50 |
+| Mở khóa theme | `unlock_theme` | `theme:autumn` | −giá |
+| Điều chỉnh tay (dự phòng, chưa có giao diện) | `admin_adjust` | tự do | ± |
+
+Cộng điểm ngay khi lượt ôn đầu tiên trong ngày được ghi (cùng chỗ tính streak), không chờ cron. Migration **tính lại một lần** từ lịch sử `daily_activity` cho mọi user cũ (ngày có lượt ôn + các mốc đã chạm), chạy lại không cộng trùng.
+
+**Object `ThemeItem`, `ActiveTheme`:**
+
+```json
+// ThemeItem
+{ "id": "autumn", "name": "Mùa Thu", "tier": "premium", "price_points": 50,
+  "unlocked": false,                 // free → luôn true; seasonal → false
+  "season": null }                   // theme dịp: { "name": "Ngày Nhà giáo Việt Nam", "next_starts_on": "2026-11-17" }
+
+// ActiveTheme: theme đang hiển thị thực tế
+{ "theme": "teachers-day", "reason": "season",      // "chosen" | "season"
+  "event": { "key": "teachers-day-2026", "theme": "teachers-day", "name": "Ngày Nhà giáo Việt Nam",
+             "starts_on": "2026-11-17", "ends_on": "2026-11-21",
+             "greeting": "Tri ân thầy cô nhân ngày 20/11.", "greeting_seen": false } }
+// reason = "chosen" thì "event": null
+```
+
+**Logic `ActiveTheme`** (theo `brand/themes/seasonal.js`): `chosen = settings.theme` (nếu không còn hợp lệ thì `teal`). Nếu `seasonal_theme = true` và **hôm nay theo `users.timezone`** nằm trong `[starts_on, ends_on]` (gồm hai đầu) của một dịp đang bật → `reason = "season"`. Ngược lại → `chosen`.
+
+**Endpoint:**
+
+| Endpoint | Request | Response |
+|---|---|---|
+| `GET /api/themes` 🔒 | | `200 { "themes": ThemeItem[], "points_balance": 42 }`, thứ tự: free, premium theo giá tăng dần, seasonal |
+| `POST /api/themes/{id}/unlock` 🔒 | không body | `200 { "themes": ThemeItem[], "points_balance": 12 }`. Không áp dụng theme tự động. Lỗi: không tồn tại → `404`; free/seasonal → `422 errors.theme`; đã mở → `409 errors.theme`; thiếu điểm → `402 errors.points` ("Còn thiếu 8 điểm") |
+| `GET /api/seasons` (công khai) | | `200 { "events": [{ "key", "theme", "name", "starts_on", "ends_on", "greeting" }] }`: các dịp đang bật của năm nay và năm sau. Client dùng để tính theme dịp khi chưa đăng nhập hoặc offline, theo ngày trên máy |
+| `POST /api/seasons/{key}/greeting-seen` 🔒 | | `204`. Lưu vào `settings.seen_greetings` (không trả ra trong `Settings`). Gọi lại vẫn `204`; key không tồn tại → `404` |
+
+Bảng `seasonal_events` (`key` duy nhất, `theme`, `name`, `starts_on`, `ends_on`, `greeting`, `enabled`), seeder sinh dòng 2026–2030 từ `seasons.events` trong `brand/themes/themes.json` (dịp âm lịch dùng `anchor_dates` + `days_before`/`days_after`; ngày đã đối chiếu). Bảng `user_theme_unlocks` (`user_id`, `theme_id`, `method` = `points` | `gift`, `points_spent`, `unlocked_at`, `UNIQUE (user_id, theme_id)`).
+
+**Áp dụng ở client:**
+
+- `data-tv-theme="<ActiveTheme.theme>"` trên `<html>` (web) và phần tử gốc của popup / shadow root khung dịch / highlight (extension). Màu lấy từ `brand/themes/themes.css` (extension giữ một bản copy, không sửa tay). Nút "Quên" dùng `--again-bg`, `--again-fg`, `--again-border`.
+- `data-tv-motion="off"` khi `motion = false`; cũng tắt khi `prefers-reduced-motion: reduce`.
+- Web lưu `localStorage` `tv.theme` (theme thực tế) và `tv.motion`, áp dụng trong script `index.html` trước khi React render. Tính lại theme dịp khi qua nửa đêm. Chưa đăng nhập: `chosen = teal` + theme dịp từ `GET /api/seasons`.
+- Extension: lưu `chrome.storage.local` (`tvTheme`, `tvMotion`, `tvSeasons`), lấy từ `GET /settings` khi mở popup và mỗi lần làm mới settings; `web-bridge.js` báo theme của web khi đổi (như `appearance`); `chrome.alarms` lúc nửa đêm tự tính lại theme dịp từ lịch đã cache. Extension chỉ có hiệu ứng **Lưu**, không nền động, không lời chào.
+- Lời chào dịp: web hiện lớp phủ khi `event.greeting_seen = false`, rồi gọi `greeting-seen`.
+
+**Superadmin dùng thử mọi theme (v0.21):** user có `role = superadmin` được dùng **cả 15 theme**, không cần điểm:
+
+- `GET /themes`: mọi theme (premium **và** seasonal) có `unlocked = true`; `points_balance` vẫn là số thật. `POST /themes/{id}/unlock` với premium/seasonal → `409 errors.theme` (đã mở), không trừ điểm, không ghi sổ.
+- `PATCH /settings`: chọn được mọi theme, **kể cả theme dịp ngoài thời gian dịp**. `ActiveTheme` vẫn theo logic chung: đang có dịp và `seasonal_theme = true` thì dịp thắng; ngoài dịp thì `reason = "chosen"` với theme đã chọn (có thể là theme dịp).
+- Mất quyền superadmin → theme đã chọn không còn hợp lệ → trả `teal` như luật chung.
+- Khi superadmin đang **impersonate**, áp dụng quyền của user bị impersonate (token là của user đó).
+- Web: thẻ theme dịp của superadmin chọn được, ghi thêm "Chế độ thử của superadmin"; không hiện nút "Đổi N điểm".
+- Superadmin unlock theme free → `422` như user thường. Thứ tự kiểm tra unlock: `404` → free `422` → superadmin `409` → seasonal `422` → đã mở `409` → thiếu điểm `402`.
+
+**Chốt thêm sau BE-13 (v0.19):**
+
+- `key` = `<theme>-<năm>`. Năm là năm của ngày chính: dịp âm lịch lấy năm của mùng 1 / rằm (nên `tet-2027` bắt đầu 30/01/2027), dịp dương lịch lấy năm của `starts_on`.
+- `Settings.theme` cũng trả `teal` khi giá trị đã lưu không còn hợp lệ (DB giữ nguyên giá trị gốc).
+- `GET /seasons`: "năm nay" tính theo UTC; trả các dịp đang bật giao với [01/01 năm nay, 31/12 năm sau], sắp theo `starts_on`.
+- Hai dịp chồng ngày (hiện không có): dịp bắt đầu muộn hơn thắng.
+- `PATCH /settings` có `theme` sai thì từ chối cả request, không lưu trường nào. Lỗi `403` cùng dạng `422`: `{ message, errors: { theme: [...] } }`.
+- `greeting-seen` nhận cả key của dịp đang tắt; chỉ key không có trong bảng mới `404`.
+- `event.name` là tên dịp trong `seasonal_events` (ví dụ "Tết Trung Thu"), có thể khác `ThemeItem.name` ("Trung Thu").
+- Seeder upsert theo `key` (không bật lại dịp đã tắt); dịp âm lịch thiếu năm thì seeder báo lỗi.
+
+**Chốt thêm sau BE-14 (v0.20):**
+
+- Lỗi `402`: `message` = `errors.points[0]` = "Còn thiếu 8 điểm." (có dấu chấm).
+- `ThemeItem.season.next_starts_on`: ngày bắt đầu của dịp đang diễn ra hoặc dịp gần nhất sắp tới (`ends_on` ≥ hôm nay theo múi giờ user); hết lịch → `null`. `season.name` là tên dịp, khác `ThemeItem.name`.
+- Premium cùng giá giữ thứ tự config (`autumn` trước `sakura`).
+- Mốc streak được cộng lại mỗi lần chạm lại sau khi đứt (`ref` = ngày chạm mốc).
+- Ngày vừa có lượt ôn vừa `freeze_used` tính là ngày đóng băng, không điểm.
+- Unlock `method = gift` (chỉ chèn tay, chưa có API) cũng tính là đã mở.
+- `points_balance` là số có dấu, luôn bằng tổng `delta` trong sổ. `streak.points_balance` có trong `/stats/summary` và response `/review/answer`.
+- Lệnh `php artisan points:backfill [--user=]` tính lại sổ điểm từ `daily_activity`, chạy lại không ghi trùng.
 
 ---
 
@@ -803,3 +906,10 @@ Tạo superadmin: seeder thêm `superadmin@transaver.local` / `password123`, và
 | v0.15 | 09/11/2026 | Thêm mục 2.7: xác minh email (`User.email_verified`, link có chữ ký 24 giờ, gửi lại 1 lần/phút, email qua queue), chưa xác minh vẫn dùng app |
 | v0.16 | 09/11/2026 | Mục 3.7: sửa được `text` (giữ lịch ôn, tra lại từ điển, tính lại vị trí trong câu, báo trùng), `note`; `Word.note`. Web có nút Sửa ở danh sách và chi tiết từ |
 | v0.17 | 09/11/2026 | Mục 3.11: gom nhóm "Từ của tôi" theo ngôn ngữ (tab) và thời gian (ngày/tháng/năm, múi giờ người dùng): `GET /words/languages`, `GET /words/groups`, `GET /words` thêm `lang`, `saved_from`, `saved_to`; `Word.saved_date` |
+| v0.18 | 14/11/2026 | Thêm hệ thống theme (mục 6.5): `Settings.theme`, `motion`, `seasonal_theme`; `ActiveTheme` trong `GET/PATCH /settings`; `Streak.points_balance`; điểm học và sổ điểm; `GET /themes`, `POST /themes/{id}/unlock`, `GET /seasons`, `POST /seasons/{key}/greeting-seen`. Không có mua bằng tiền |
+| v0.19 | 14/11/2026 | Mục 6.5: chốt giả định BE-13 (key dịp theo năm ngày chính, `Settings.theme` trả teal khi không hợp lệ, phạm vi `GET /seasons`, PATCH lỗi theme từ chối cả request, dạng lỗi 403, `greeting-seen` với dịp tắt, `event.name`, seeder upsert) |
+| v0.20 | 14/11/2026 | Mục 6.5: chốt giả định BE-14 (câu lỗi 402, `next_starts_on`, thứ tự cùng giá, mốc streak cộng lại sau khi đứt, ngày đóng băng, unlock `gift`, `points_balance` có dấu, lệnh `points:backfill`) |
+| v0.21 | 14/11/2026 | Mục 6.5: superadmin dùng thử cả 15 theme (premium + seasonal), không cần điểm, chọn được theme dịp ngoài dịp |
+| v0.22 | 15/11/2026 | Mục 5.1: chữ rating 3 đổi thành "Trung bình"; nút phát âm trên mọi thẻ, phím `P`; `Settings.auto_pronounce` (`off` \| `show` \| `answer`, mặc định `off`) |
+| v0.23 | 15/11/2026 | Mục 5.1: bỏ mục cài đặt "Phát âm" trên web; nút phát âm luôn có trên mỗi thẻ, không tự phát; `auto_pronounce` giữ ở backend nhưng web không dùng |
+| v0.24 | 26/11/2026 | Mục 3.1: `Word` thêm `latest_context` (Context gần nhất theo `created_at`, `null` nếu không có) ở **mọi** response trả `Word` (danh sách, chi tiết, lưu, sửa, thùng rác, `card.word`). Dùng cho trang chủ nhận diện v2 ("Nhặt được khi đọc": câu + domain nguồn). Phải eager-load, không N+1 |

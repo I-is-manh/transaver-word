@@ -5,6 +5,8 @@ export const qk = {
   trash: ['words', 'trash'] as const,
   decks: ['decks'] as const,
   settings: ['settings'] as const,
+  seasons: ['seasons'] as const,
+  themes: ['themes'] as const,
   summary: ['stats', 'summary'] as const,
   stats: ['stats'] as const,
   achievements: ['stats', 'achievements'] as const,

@@ -8,7 +8,7 @@ import { dictionaryApi, wordsApi } from '@/api/words';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { UiIcon } from '@/components/UiIcon';
-import { MarkedSentence } from '@/components/MarkedSentence';
+import { HighlightedSentence, SectionTitle } from '@/components/notebook';
 import { useToast } from '@/components/toastContext';
 import { Chip, ErrorState, PageHeader, Panel, Skeleton } from '@/components/ui';
 import { formatDate, formatDue, posLabel } from '@/lib/format';
@@ -124,7 +124,12 @@ export function WordDetailPage() {
       <div className={styles.grid}>
         <div className={styles.main}>
           <MeaningPanel word={word} />
-          <Panel title={`Câu bạn đã gặp (${contexts.length})`}>
+          <section aria-labelledby="ctx-title">
+            <SectionTitle
+              id="ctx-title"
+              title={`Câu bạn đã gặp (${contexts.length})`}
+              className={styles.ctxTitle}
+            />
             <ul className={styles.contexts}>
               {contexts.map((c) => (
                 <ContextItem
@@ -136,7 +141,7 @@ export function WordDetailPage() {
                 />
               ))}
             </ul>
-          </Panel>
+          </section>
         </div>
         <aside className={styles.side}>
           <Panel title="Tiến độ">
@@ -245,14 +250,12 @@ function ContextItem({
 
   return (
     <li className={styles.context}>
-      <blockquote className={styles.sentence}>
-        <MarkedSentence
-          sentence={context.sentence}
-          offset={context.word_offset}
-          length={context.word_length}
-        />
-      </blockquote>
       <div className={styles.contextMeta}>
+        {host && (
+          <span className={styles.fav} aria-hidden="true">
+            {host.replace(/^www\./, '').charAt(0)}
+          </span>
+        )}
         {context.page_url ? (
           <a href={context.page_url} target="_blank" rel="noreferrer noopener">
             {context.page_title || host}
@@ -262,6 +265,14 @@ function ContextItem({
         )}
         <span>· {formatDate(context.created_at)}</span>
       </div>
+      <blockquote className={styles.sentence} lang={word.source_lang}>
+        <HighlightedSentence
+          sentence={context.sentence}
+          offset={context.word_offset}
+          length={context.word_length}
+          text={word.text}
+        />
+      </blockquote>
       <div className={styles.contextMeaning}>
         <span className={styles.label}>Nghĩa trong câu này:</span>{' '}
         {context.meaning ? (

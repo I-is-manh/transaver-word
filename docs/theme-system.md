@@ -1,6 +1,8 @@
 # Transaver Word: Hệ thống theme (đặc tả thiết kế)
 
-> **Trạng thái: đã thiết kế, CHƯA dev.** Tài liệu này đủ chi tiết để lập trình viên (hoặc Claude ở phiên sau) dev hệ thống theme cho cả web app và extension mà không cần hỏi lại.
+> **Trạng thái: ĐÃ DEV XONG (14/11/2026).** API chốt ở [api-contract.md mục 6.5](api-contract.md), kế hoạch ở [theme-implementation-plan.md](theme-implementation-plan.md). Quyết định 14/11: **không bán theme**, chỉ đổi điểm học; giá mỗi theme khác nhau (grid 30, ocean 40, autumn 50, sakura 50, firefly 60, starry 70, map 80); điểm tính lại từ lịch sử cho user cũ. Chỗ nào trong file này khác contract thì **contract đúng**.
+>
+> Ban đầu: Tài liệu này đủ chi tiết để lập trình viên (hoặc Claude ở phiên sau) dev hệ thống theme cho cả web app và extension mà không cần hỏi lại.
 >
 > Ngày soạn: 08/11/2026 · Liên quan: [final-decision-features.md](final-decision-features.md) (mục "Đổi điểm lấy theme, Premium" đang ở nhóm **Để sau**), [database-design.md](database-design.md), [brand/tokens.json](../brand/tokens.json)
 >
@@ -388,7 +390,7 @@ Bảng dưới sinh từ `themes.json` ngày 08/11/2026. Nếu khác với `them
 
 ### 3.4. Font
 
-Giữ font brand ở mọi theme: **Lexend** (tiêu đề, từ vựng), **Be Vietnam Pro** (nội dung), **JetBrains Mono** (phiên âm, số liệu). Theme không đổi font, để giữ nhận diện và tránh tải thêm.
+Giữ font brand ở mọi theme: **Fraunces** (tiêu đề, từ vựng, câu ngữ cảnh; thay Lexend từ nhận diện v2, xem [brand-v2-design.md](brand-v2-design.md)), **Be Vietnam Pro** (nội dung), **JetBrains Mono** (phiên âm, số liệu). Theme không đổi font, để giữ nhận diện và tránh tải thêm.
 
 ---
 
@@ -623,7 +625,7 @@ Hạt đặc trưng: **hoa 5 cánh** (`flower`). Màu: vàng mai `#F2B705`, hồ
 | Đúng | `mai-burst` | 9 bông mai, đào tung ra | Tốc độ 170px/s, trọng lực 90 |
 | Sai | `shake` | Như `basic` | |
 | Tiến độ | `blossom` | Như Anh Đào (5.5) | |
-| Xong buổi | `firework-soft` | 3 chùm "pháo hoa" nhẹ bằng hoa mai, đào ở 3 vị trí, cách nhau 0.35s | 12 bông mỗi chùm, tốc độ 160px/s |
+| Xong buổi | `firework-soft` | 3 chùm "pháo hoa" nhẹ bằng hoa mai, đào ở 3 vị trí, cách nhau 0.35s | 10 bông mỗi chùm (tổng 30, đúng giới hạn mục 4.3), tốc độ 160px/s |
 | Streak | `lixi` | Phong bao lì xì | SVG phong bao đỏ `#D7263D`, huy hiệu tròn `accent` |
 
 ### 5.13. `midautumn`: Trung Thu (theo dịp)

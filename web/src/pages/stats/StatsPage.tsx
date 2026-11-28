@@ -6,6 +6,7 @@ import type { Achievement, WeeklyReport } from '@/api/types';
 import { Button } from '@/components/Button';
 import { BarChart, Heatmap, LineChart } from '@/components/charts';
 import { Icon } from '@/components/Icon';
+import { SectionTitle } from '@/components/notebook';
 import { EmptyState, ErrorState, PageHeader, Panel, Skeleton, Stat } from '@/components/ui';
 import { formatDate, formatDay, formatNumber, formatPercent } from '@/lib/format';
 import { qk } from '@/lib/queryKeys';
@@ -60,10 +61,15 @@ export function StatsPage() {
           value={`${s.streak.current} ngày`}
           hint={`Dài nhất ${s.streak.longest} ngày`}
         />
-        <Stat label="Cấp độ" value={s.xp.level} hint={`${formatNumber(s.xp.total)} XP`} />
+        <Stat
+          label="Cấp độ"
+          value={`Chương ${s.xp.level}`}
+          hint={`${formatNumber(s.xp.total)} XP`}
+        />
       </section>
 
-      <Panel title="Lịch học">
+      <section aria-labelledby="st-heat">
+        <SectionTitle no="01" id="st-heat" title="Lịch học" className={styles.sec} />
         {heatmap.isPending ? (
           <Skeleton lines={4} />
         ) : heatmap.isError ? (
@@ -71,26 +77,30 @@ export function StatsPage() {
         ) : (
           <Heatmap days={heatmap.data.days} to={today!} />
         )}
-      </Panel>
+      </section>
 
-      <Panel
-        title="Biểu đồ tiến bộ"
-        actions={
-          <div className={styles.segmented} role="group" aria-label="Khoảng thời gian">
-            {([30, 90] as const).map((d) => (
-              <button
-                key={d}
-                type="button"
-                aria-pressed={range === d}
-                className={range === d ? styles.segOn : styles.seg}
-                onClick={() => setRange(d)}
-              >
-                {d} ngày
-              </button>
-            ))}
-          </div>
-        }
-      >
+      <section aria-labelledby="st-chart">
+        <SectionTitle
+          no="02"
+          id="st-chart"
+          title="Biểu đồ tiến bộ"
+          className={styles.sec}
+          aside={
+            <div className={styles.segmented} role="group" aria-label="Khoảng thời gian">
+              {([30, 90] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed={range === d}
+                  className={range === d ? styles.segOn : styles.seg}
+                  onClick={() => setRange(d)}
+                >
+                  {d} ngày
+                </button>
+              ))}
+            </div>
+          }
+        />
         {progress.isPending ? (
           <Skeleton lines={5} />
         ) : progress.isError ? (
@@ -114,7 +124,7 @@ export function StatsPage() {
             />
           </div>
         )}
-      </Panel>
+      </section>
 
       <div className={styles.twoCol}>
         <WeeklyReportPanel />

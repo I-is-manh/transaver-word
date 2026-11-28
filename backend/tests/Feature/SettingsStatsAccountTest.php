@@ -50,6 +50,25 @@ class SettingsStatsAccountTest extends TestCase
 
     // ---------- settings ----------
 
+    public function test_auto_pronounce_setting(): void
+    {
+        $this->getJson('/api/settings')->assertJsonPath('settings.auto_pronounce', 'off');
+
+        foreach (['show', 'answer', 'off'] as $value) {
+            $this->patchJson('/api/settings', ['auto_pronounce' => $value])->assertOk()->assertJsonPath('settings.auto_pronounce', $value);
+            $this->getJson('/api/settings')->assertJsonPath('settings.auto_pronounce', $value);
+        }
+        $this->assertSame('user', UserSettings::sources($this->user->fresh())['auto_pronounce']);
+
+        foreach (['always', '', true, 1, null] as $bad) {
+            $this->patchJson('/api/settings', ['auto_pronounce' => $bad])->assertUnprocessable()->assertJsonValidationErrors('auto_pronounce');
+        }
+
+        // Giá trị lạ trong DB → "off"
+        UserSettings::put($this->user, ['auto_pronounce' => 'loud'], 'user');
+        $this->getJson('/api/settings')->assertJsonPath('settings.auto_pronounce', 'off');
+    }
+
     public function test_get_default_settings(): void
     {
         $this->getJson('/api/settings')->assertOk()->assertExactJson(['settings' => [
@@ -64,7 +83,11 @@ class SettingsStatsAccountTest extends TestCase
             'card_display' => ['phonetic' => true, 'english_definition' => false, 'context_sentence' => true],
             'weekly_report' => true,
             'appearance' => 'system',
-        ]]);
+            'theme' => 'teal',
+            'motion' => true,
+            'seasonal_theme' => true,
+            'auto_pronounce' => 'off',
+        ], 'active_theme' => ['theme' => 'teal', 'reason' => 'chosen', 'event' => null]]);
     }
 
     public function test_patch_settings_marks_source_user(): void

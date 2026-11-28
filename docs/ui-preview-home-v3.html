@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="vi" data-tv-theme="teal" data-tv-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transaver Card Catalog</title>
+<link rel="stylesheet" href="../brand/themes/themes.css">
+<link rel="stylesheet" href="ui-preview-shared.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,800;1,7..72,400&family=JetBrains+Mono:wght@400;600&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== v3: "Hộp phiếu thư viện" =====
+   Mỗi từ là một phiếu mục lục. Menu là các tab chia ngăn. Ngày học là con dấu "đã ôn".
+   Font: Literata (chữ sách), JetBrains Mono (chữ máy đánh chữ trên phiếu), Be Vietnam Pro (giao diện). */
+:root{--serif:"Literata",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,monospace;--sans:"Be Vietnam Pro",system-ui,sans-serif;
+  --card:var(--sheet);
+  --card-line:color-mix(in oklab,var(--info) 22%,transparent);
+  --card-top:color-mix(in oklab,var(--danger) 55%,transparent);
+  --stamp:var(--brand);
+}
+body{font:16px/1.6 var(--sans)}
+.wrap{max-width:1200px;margin:auto;padding:0 32px}
+.mono{font-family:var(--mono)}
+.tag{font:600 11.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+
+/* ---- Đầu trang: tủ phiếu với các tab ---- */
+.top{padding-top:22px;position:relative;z-index:3}
+.toprow{display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand svg{width:30px;height:30px}
+.brand b{font:800 20px/1 var(--serif)}
+.brand span{font:400 12px var(--mono);color:var(--ink-3);border-left:1px solid var(--rule-2);padding-left:10px}
+.who{margin-left:auto;display:flex;align-items:center;gap:16px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.who .st{color:var(--danger);display:flex;gap:5px;align-items:center}
+.who .pt{color:var(--accent-strong);display:flex;gap:5px;align-items:center}
+.who .me{width:36px;height:36px;border-radius:8px;background:var(--ink);color:var(--surface-0);display:grid;place-items:center;font:600 15px var(--mono)}
+.tabs{display:flex;gap:6px;margin-top:22px;padding-left:10px}
+.tabs a{position:relative;text-decoration:none;color:var(--ink-2);font-weight:600;font-size:14.5px;padding:10px 20px 9px;border:1px solid var(--rule-2);border-bottom:0;border-radius:10px 10px 0 0;background:var(--paper-2);top:1px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current]{background:var(--card);color:var(--ink);z-index:2;padding-top:13px;margin-top:-3px}
+.tabs a[aria-current]::before{content:"";position:absolute;left:12px;right:12px;top:0;height:3px;background:var(--brand);border-radius:0 0 3px 3px}
+
+/* ---- Ngăn tủ chính ---- */
+.drawer{background:var(--card);border:1px solid var(--rule-2);border-radius:0 14px 14px 14px;box-shadow:0 30px 50px -40px var(--shadow);padding:40px 44px 46px;position:relative;z-index:2}
+
+/* Hero: phiếu lớn + ngăn chia theo ngôn ngữ */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:44px;align-items:start}
+.card{background:var(--card);border:1px solid var(--rule-2);border-radius:6px;position:relative;
+  background-image:linear-gradient(var(--card-top),var(--card-top)),repeating-linear-gradient(transparent 0 33px,var(--card-line) 33px 34px);
+  background-size:100% 2px,100% 100%;background-position:0 64px,0 64px;background-repeat:no-repeat,repeat-y}
+.card .hole{position:absolute;left:50%;bottom:14px;width:16px;height:16px;border-radius:50%;background:var(--paper);border:1px solid var(--rule-2);transform:translateX(-50%)}
+.big-card{padding:22px 30px 46px;box-shadow:0 22px 36px -26px var(--shadow)}
+.big-card .head{display:flex;justify-content:space-between;align-items:center;height:42px}
+.big-card h1{font:400 clamp(34px,4.3vw,52px)/68px var(--serif);letter-spacing:-.015em;margin:0;padding-top:0}
+.big-card h1 strong{font-weight:800}
+.big-card p{font:400 17px/34px var(--serif);color:var(--ink-2);margin:0 0 34px;max-width:40ch}
+.stamp{position:absolute;right:26px;top:84px;transform:rotate(-12deg);border:2.5px solid var(--stamp);color:var(--stamp);border-radius:10px;padding:6px 14px;font:600 13px/1.25 var(--mono);text-align:center;letter-spacing:.08em;opacity:.85}
+.stamp b{display:block;font-size:20px;letter-spacing:.02em}
+.actions{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 16px var(--sans);color:var(--on-brand);background:var(--brand);border:0;border-radius:8px;padding:14px 22px;cursor:pointer;
+  box-shadow:3px 3px 0 var(--ink);transition:transform .15s var(--spring),box-shadow .15s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.btn kbd{font:500 11px var(--mono);border:1px solid color-mix(in oklab,var(--on-brand) 45%,transparent);border-radius:4px;padding:2px 6px}
+.lnk{font-weight:600;color:var(--brand);text-decoration:none;border-bottom:1.5px dashed currentColor}
+
+/* Ngăn chia theo ngôn ngữ */
+.dividers{position:relative;padding-top:6px}
+.dividers .tag{margin-bottom:14px;display:block}
+.div{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--rule-2);border-radius:6px;background:var(--card);margin-top:-8px;position:relative;box-shadow:0 -2px 0 var(--paper-2)}
+.div:nth-child(odd){margin-left:18px}
+.div .lab{font:600 13px var(--mono);text-align:center;border-radius:4px;padding:4px 0;background:var(--brand-tint);color:var(--brand-strong)}
+.div .w{font:600 17px var(--serif)}
+.div .w small{font:400 13px var(--sans);color:var(--ink-3);margin-left:8px}
+.div .n{font:600 14px var(--mono);color:var(--ink-2)}
+.div .bar{grid-column:2/4;height:4px;background:var(--paper-2);border-radius:2px;overflow:hidden;margin-top:-6px}
+.div .bar i{display:block;height:100%;background:var(--accent)}
+
+/* ---- Phiếu mượn: tiến độ + streak + chương ---- */
+.slips{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:22px;margin-top:44px}
+.slip{border:1px solid var(--rule-2);border-radius:6px;padding:18px 20px 20px;background:var(--paper)}
+.slip .tag{display:flex;justify-content:space-between}
+.slip .v{font:800 38px/1.1 var(--serif);margin:12px 0 4px}
+.slip .v small{font:400 16px var(--serif);color:var(--ink-3)}
+.slip .s{font-size:14px;color:var(--ink-2)}
+.holes{display:grid;grid-template-columns:repeat(25,1fr);gap:4px;margin-top:14px}
+.holes i{aspect-ratio:1;border-radius:50%;border:1px solid var(--rule-2);background:var(--card)}
+.holes i.on{background:var(--ink);border-color:var(--ink)}
+.dates{display:grid;grid-template-columns:repeat(7,1fr);gap:0;margin-top:12px;border:1px solid var(--rule-2);border-radius:4px;overflow:hidden}
+.dates div{text-align:center;padding:6px 0 8px;font:500 11px var(--mono);color:var(--ink-3);border-right:1px solid var(--rule)}
+.dates div:last-child{border-right:0}
+.dates span{display:block;height:24px;margin-top:4px;font:700 10px/24px var(--mono);letter-spacing:.04em}
+.dates .ok span{color:var(--stamp);transform:rotate(-14deg)}
+.dates .ok span::before{content:"ĐÃ ÔN";border:1.5px solid currentColor;border-radius:3px;padding:1px 2px}
+.dates .now{background:var(--brand-tint);color:var(--ink)}
+.dates .now span::before{content:"?";font-size:14px}
+.chapter-line{display:flex;gap:4px;margin-top:16px}
+.chapter-line i{flex:1;height:10px;border-radius:2px;background:var(--paper-2)}
+.chapter-line i.on{background:var(--accent)}
+.chapter-line i.half{background:linear-gradient(90deg,var(--accent) 20%,var(--paper-2) 20%)}
+
+/* ---- Thống kê như bảng tra ---- */
+.sec{display:flex;align-items:baseline;gap:14px;margin:48px 0 16px}
+.sec .tag{color:var(--brand)}
+.sec h2{font:600 26px/1.1 var(--serif);margin:0}
+.sec .fill{flex:1;border-bottom:1px solid var(--rule)}
+.sec a{font:600 13px var(--mono);color:var(--brand);text-decoration:none;white-space:nowrap}
+.index{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink);border-bottom:1px solid var(--rule-2)}
+.index a{padding:18px 20px 20px;text-decoration:none;color:inherit;border-right:1px dashed var(--rule-2);transition:background .2s}
+.index a:last-child{border-right:0}
+.index a:hover{background:var(--paper)}
+.index .k{display:flex;justify-content:space-between;align-items:center;font:600 12px var(--mono);color:var(--ink-3)}
+.index .k svg{width:18px;height:18px}
+.index .n{font:800 46px/1.1 var(--serif);margin:10px 0 2px;letter-spacing:-.02em}
+.index .l{font-weight:700}
+.index .d{font-size:14px;color:var(--ink-2)}
+.c1 .k svg{color:var(--brand)} .c2 .k svg{color:var(--accent-strong)} .c3 .k svg{color:var(--info)} .c4 .k svg{color:var(--danger)}
+
+/* ---- Phiếu từ mới + từ của ngày ---- */
+.row{display:grid;grid-template-columns:1.4fr 1fr;gap:40px}
+.feed{display:grid;gap:14px}
+.mini{padding:14px 18px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 14px;background-position:0 46px,0 46px}
+.mini .call{font:500 12px var(--mono);color:var(--ink-3);height:30px;display:flex;align-items:center;gap:10px}
+.mini .call b{color:var(--brand-strong);font-weight:600}
+.mini .hw{font:800 22px/34px var(--serif)}
+.mini .ctx{grid-column:1/2;font:400 16px/34px var(--serif);color:var(--ink-2)}
+.mini .say{grid-row:1/4;grid-column:2;align-self:center}
+.state{font:600 11px var(--mono);padding:2px 7px;border-radius:3px;border:1px solid}
+.s-new{color:var(--info);border-color:color-mix(in oklab,var(--info) 40%,transparent)}
+.s-learn{color:var(--accent-strong);border-color:color-mix(in oklab,var(--accent) 60%,transparent)}
+.s-ok{color:var(--brand);border-color:color-mix(in oklab,var(--brand) 40%,transparent)}
+.say{width:44px;height:44px;border-radius:8px;border:1px solid var(--rule-2);background:var(--card);color:var(--brand);cursor:pointer;display:grid;place-items:center}
+.say:hover{background:var(--brand-tint)}
+
+.flip{perspective:1100px;cursor:pointer}
+.flip .in{display:grid;transition:transform .5s var(--spring);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;padding:18px 24px 44px;min-height:262px;box-shadow:0 22px 36px -26px var(--shadow)}
+.face .tag{height:28px;display:flex;align-items:center;justify-content:space-between}
+.back{transform:rotateY(180deg)}
+.face .hw{font:800 38px/68px var(--serif);margin-top:6px}
+.face .ln{font:400 16px/34px var(--serif);color:var(--ink-2)}
+.face .ln b{font:600 12px var(--mono);color:var(--ink-3);margin-right:8px}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.rate button{font:600 15px var(--sans);padding:10px 4px;border-radius:8px;border:1px solid var(--rule-2);background:var(--card);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;transition:transform .15s var(--spring)}
+.rate button small{font:400 11px var(--mono);opacity:.75}
+.rate button:active{transform:translateY(2px)}
+.rate .r1{background:var(--again-bg);color:var(--again-fg);border-color:var(--again-border)}
+.rate .r3{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.rate .r2:hover{background:var(--accent-tint)} .rate .r4:hover{background:var(--info-tint)}
+
+.foot{max-width:1200px;margin:24px auto 90px;padding:0 32px;font:400 12.5px var(--mono);color:var(--ink-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:1000px){.hero,.row{grid-template-columns:1fr}.slips{grid-template-columns:1fr}.index{grid-template-columns:repeat(2,1fr)}.index a:nth-child(2){border-right:0}.index a:nth-child(-n+2){border-bottom:1px dashed var(--rule-2)}.tabs a:not([aria-current]):nth-child(n+4){display:none}}
+@media (max-width:560px){.wrap,.foot{padding:0 12px}.drawer{padding:24px 16px 30px}.brand span,.who .pt{display:none}.tabs{overflow-x:auto;padding-left:0}.tabs a{padding:9px 12px 8px;font-size:13.5px}.stamp{right:10px;top:76px;transform:rotate(-12deg) scale(.82)}.big-card{padding:18px 18px 46px}.index .n{font-size:36px}.holes{gap:2px}}
+</style>
+</head>
+<body>
+<div data-season-slot></div>
+
+<div class="top wrap">
+  <div class="toprow">
+    <a class="brand" href="#" aria-label="Transaver Word, trang chủ">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 6H44A8 8 0 0 1 52 14V57L32 45L12 57V14A8 8 0 0 1 20 6Z" fill="#0F6E66"/><rect x="20" y="15" width="24" height="4" rx="2" fill="#fff"/><rect x="20" y="23" width="17" height="7" rx="3.5" fill="#F2A516"/><rect x="20" y="34" width="20" height="4" rx="2" fill="#fff"/></svg>
+      <b>Transaver</b><span>Hộp phiếu từ vựng</span>
+    </a>
+    <div class="who">
+      <span class="st" title="Chuỗi ngày học"><svg class="i"><use data-streak href="#i-streak"/></svg>12 ngày</span>
+      <span class="pt" title="Điểm học"><svg class="i"><use href="#i-xp"/></svg>86 điểm</span>
+      <span class="me" aria-label="Tài khoản Mạnh">M</span>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Chính">
+    <a href="#" aria-current="page">Trang chủ</a><a href="#">Ôn tập</a><a href="#">Từ của tôi</a><a href="#">Thống kê</a><a href="#">Cài đặt</a>
+  </nav>
+</div>
+
+<main class="wrap" style="position:relative;z-index:2">
+  <div class="drawer">
+    <section class="hero">
+      <article class="card big-card">
+        <div class="head"><span class="tag">Phiếu ôn · 26.11.2026</span><span class="tag">Số 0412</span></div>
+        <div class="stamp">ĐẾN HẠN<b>24 từ</b></div>
+        <h1>Hôm nay có <strong class="hl">24 phiếu</strong><br>cần rút ra ôn.</h1>
+        <p>Toàn là từ bạn tự nhặt khi đọc web. Khoảng 6 phút, rút đúng lúc sắp quên là nhớ lâu nhất.</p>
+        <div class="actions">
+          <button class="btn"><svg class="i"><use href="#i-review"/></svg>Bắt đầu ôn <kbd>Space</kbd></button>
+          <a class="lnk" href="#">Học 5 từ mới</a>
+        </div>
+        <span class="hole" aria-hidden="true"></span>
+      </article>
+
+      <div class="dividers" aria-label="Sổ từ theo ngôn ngữ">
+        <span class="tag">Ngăn theo ngôn ngữ · 412 phiếu</span>
+        <div class="div"><span class="lab">EN</span><span class="w">Tiếng Anh<small>đến hạn 12</small></span><span class="n">182</span><span class="bar"><i style="width:44%"></i></span></div>
+        <div class="div"><span class="lab">JA</span><span class="w">Tiếng Nhật<small>đến hạn 5</small></span><span class="n">74</span><span class="bar"><i style="width:18%"></i></span></div>
+        <div class="div"><span class="lab">FR</span><span class="w">Tiếng Pháp<small>đến hạn 3</small></span><span class="n">61</span><span class="bar"><i style="width:15%"></i></span></div>
+        <div class="div"><span class="lab">KO</span><span class="w">Tiếng Hàn<small>đến hạn 2</small></span><span class="n">50</span><span class="bar"><i style="width:12%"></i></span></div>
+        <div class="div"><span class="lab">DE</span><span class="w">Tiếng Đức<small>đến hạn 2</small></span><span class="n">45</span><span class="bar"><i style="width:11%"></i></span></div>
+      </div>
+    </section>
+
+    <section class="slips" aria-label="Hôm nay">
+      <div class="slip">
+        <div class="tag"><span>Mục tiêu hôm nay</span><span>17/25</span></div>
+        <div class="v">68<small>%</small></div>
+        <div class="s">Còn 8 phiếu là xong mục tiêu.</div>
+        <div class="holes" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="slip">
+        <div class="tag"><span>Chuỗi ngày học</span><span>Kỷ lục 31</span></div>
+        <div class="v">12 <small>ngày liên tiếp</small></div>
+        <div class="dates">
+          <div class="ok">20/11<span></span></div><div class="ok">21/11<span></span></div><div class="ok">22/11<span></span></div><div class="ok">23/11<span></span></div><div class="ok">24/11<span></span></div><div class="ok">25/11<span></span></div><div class="now">Nay<span></span></div>
+        </div>
+      </div>
+      <div class="slip">
+        <div class="tag"><span>Cấp độ</span><span>620/1000 XP</span></div>
+        <div class="v">Chương 7</div>
+        <div class="s">Còn 380 XP để sang chương 8.</div>
+        <div class="chapter-line" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="half"></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <div class="sec"><span class="tag">§ 01</span><h2>Mục lục sổ từ</h2><span class="fill"></span><a href="#">Mở tủ phiếu →</a></div>
+    <section class="index">
+      <a class="c1" href="#"><div class="k">A–Z<svg class="i"><use href="#i-saved"/></svg></div><div class="n">412</div><div class="l">Đã lưu</div><div class="d">+9 phiếu tuần này</div></a>
+      <a class="c2" href="#"><div class="k">≥ 21 NGÀY<svg class="i"><use href="#i-xp"/></svg></div><div class="n">158</div><div class="l">Đã thuộc vững</div><div class="d">Nhớ chắc từ 21 ngày</div></a>
+      <a class="c3" href="#"><div class="k">LƯU TRỮ<svg class="i"><use href="#i-check"/></svg></div><div class="n">63</div><div class="l">Đã biết</div><div class="d">Không cần ôn</div></a>
+      <a class="c4" href="#"><div class="k">CẦN ÔN THÊM<svg class="i"><use href="#i-hard"/></svg></div><div class="n">21</div><div class="l">Từ khó</div><div class="d">Hay quên, nên ôn thêm</div></a>
+    </section>
+
+    <div class="row">
+      <div>
+        <div class="sec"><span class="tag">§ 02</span><h2>Phiếu mới nhập</h2><span class="fill"></span><a href="#">Tất cả →</a></div>
+        <div class="feed">
+          <article class="card mini"><div class="call"><b>EN</b>theguardian.com · 2 giờ trước <span class="state s-new">MỚI</span></div><div class="hw">resilient</div><div class="ctx">Cities that thrive stay <span class="hl">resilient</span> after every storm.</div><button class="say" aria-label="Phát âm resilient"><svg class="i"><use href="#i-audio"/></svg></button></article>
+          <article class="card mini"><div class="call"><b>KO</b>naver.com · hôm qua <span class="state s-ok">THUỘC</span></div><div class="hw">기억하다</div><div class="ctx">그날의 풍경을 오래 <span class="hl">기억하다</span>.</div><button class="say" aria-label="Phát âm 기억하다"><svg class="i"><use href="#i-audio"/></svg></button></article>
+          <article class="card mini"><div class="call"><b>DE</b>zeit.de · 2 ngày trước <span class="state s-learn">ĐANG HỌC</span></div><div class="hw">Fernweh</div><div class="ctx">Ein bisschen <span class="hl">Fernweh</span> gehört zu jedem Herbst.</div><button class="say" aria-label="Phát âm Fernweh"><svg class="i"><use href="#i-audio"/></svg></button></article>
+        </div>
+      </div>
+      <div>
+        <div class="sec"><span class="tag">§ 03</span><h2>Phiếu của ngày</h2><span class="fill"></span></div>
+        <div class="flip" data-flip tabindex="0" role="button" aria-label="Lật phiếu của ngày">
+          <div class="in">
+            <div class="card face"><div class="tag"><span>EN · tính từ</span><span>Mặt trước</span></div><div class="hw">ubiquitous</div><div class="ln"><b>IPA</b>/juːˈbɪkwɪtəs/</div><div class="ln"><b>GỢI Ý</b>Smartphones are now ___.</div><span class="hole"></span></div>
+            <div class="card face back"><div class="tag"><span>EN · tính từ</span><span>Mặt sau</span></div><div class="hw">có mặt khắp nơi</div><div class="ln"><b>NGHĨA</b>xuất hiện ở mọi nơi, rất phổ biến</div><div class="ln"><b>VÍ DỤ</b>Smartphones are now <span class="hl">ubiquitous</span>.</div><span class="hole"></span></div>
+          </div>
+        </div>
+        <div class="rate"><button class="r1">Quên<small>1 phút</small></button><button class="r2">Khó<small>6 phút</small></button><button class="r3">Trung bình<small>1 ngày</small></button><button class="r4">Dễ<small>4 ngày</small></button></div>
+      </div>
+    </div>
+  </div>
+</main>
+<div class="foot"><span>Transaver Word · hộp phiếu từ vựng của người đọc web</span><span>v3 · bản xem thử tĩnh, dữ liệu mẫu</span></div>
+<script src="ui-preview-shared.js"></script>
+</body>
+</html>

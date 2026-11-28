@@ -11,11 +11,8 @@
   const valid = (v) => (VALUES.includes(v) ? v : 'system');
 
   async function get() {
-    try {
-      return valid((await chrome.storage.local.get(KEY))[KEY]);
-    } catch (_) {
-      return 'system';
-    }
+    const v = await root.TV.storageGet('local', KEY);
+    return valid(v && v[KEY]);
   }
 
   /** Chế độ thực tế: "light" | "dark". */
@@ -32,10 +29,15 @@
 
   /** Gọi cb(appearance) khi giá trị lưu đổi hoặc khi hệ điều hành đổi sáng/tối. */
   function watch(cb) {
-    chrome.storage.onChanged.addListener((changes, area) => {
+    root.TV.onStorageChanged((changes, area) => {
       if (area === 'local' && changes[KEY]) cb(valid(changes[KEY].newValue));
     });
-    if (mq) mq.addEventListener('change', () => get().then(cb));
+    if (!mq) return;
+    const onScheme = () => {
+      if (root.TV.check()) get().then(cb);
+    };
+    mq.addEventListener('change', onScheme);
+    root.TV.onDead(() => mq.removeEventListener('change', onScheme));
   }
 
   root.TV = root.TV || {};

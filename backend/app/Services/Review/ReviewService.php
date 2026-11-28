@@ -59,7 +59,7 @@ class ReviewService
         $limit = (int) UserSettings::get($user, 'daily_review_limit');
         $dueQuery = $this->progress->dueQuery($user, $deckId);
         $dueTotal = (clone $dueQuery)->count();
-        $due = $dueQuery->with(['dictionaryEntry', 'decks'])->withCount('contexts')
+        $due = $dueQuery->with(['dictionaryEntry', 'decks', 'latestContext'])->withCount('contexts')
             ->orderBy('due_at')->orderBy('id')->limit($limit)->get();
 
         // Chống dồn ứ: từ đến hạn nhiều hơn giới hạn thì không thêm từ mới.
@@ -71,7 +71,7 @@ class ReviewService
                 $new = UserWord::ownedBy($user)
                     ->where('status', UserWord::STATUS_LEARNING)->where('fsrs_state', 0)
                     ->when($deckId, fn ($q) => $q->whereIn('id', DB::table('deck_words')->where('deck_id', $deckId)->select('user_word_id')))
-                    ->with(['dictionaryEntry', 'decks'])->withCount('contexts')
+                    ->with(['dictionaryEntry', 'decks', 'latestContext'])->withCount('contexts')
                     ->orderBy('created_at')->orderBy('id')->limit($allowance)->get();
             }
         }
@@ -84,7 +84,7 @@ class ReviewService
         return UserWord::ownedBy($user)
             ->where('status', UserWord::STATUS_LEARNING)
             ->where('lapses', '>=', (int) config('learning.hard_lapses'))
-            ->with(['dictionaryEntry', 'decks'])->withCount('contexts')
+            ->with(['dictionaryEntry', 'decks', 'latestContext'])->withCount('contexts')
             ->orderByDesc('lapses')->orderBy('id')
             ->limit((int) config('learning.hard_session_limit'))->get();
     }
@@ -207,7 +207,7 @@ class ReviewService
 
         return [
             'log_id' => $log->id,
-            'word' => new WordResource($word->load(['dictionaryEntry', 'decks'])->loadCount('contexts')),
+            'word' => new WordResource($word->load(['dictionaryEntry', 'decks', 'latestContext'])->loadCount('contexts')),
             'next_due_at' => ApiDate::format($card->due),
             'xp_earned' => $xp,
             'became_mastered' => $becameMastered,
@@ -236,7 +236,7 @@ class ReviewService
     /** Gửi lại cùng client_uuid: trả kết quả của lần đầu, không tính lần hai. */
     private function replay(User $user, ReviewLog $log): array
     {
-        $word = UserWord::withTrashed()->with(['dictionaryEntry', 'decks'])->withCount('contexts')->find($log->user_word_id);
+        $word = UserWord::withTrashed()->with(['dictionaryEntry', 'decks', 'latestContext'])->withCount('contexts')->find($log->user_word_id);
 
         return [
             'word' => $word ? new WordResource($word) : null,
