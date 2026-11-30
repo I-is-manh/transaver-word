@@ -1,0 +1,46 @@
+/* Dùng chung cho docs/ui-preview-home-v3..v5.html
+   Mọi màu lấy từ token theme thật (brand/themes/themes.css). */
+:root{
+  --paper:color-mix(in oklab,var(--surface-0) 90%,var(--accent) 10%);
+  --paper-2:color-mix(in oklab,var(--paper) 82%,var(--line-strong) 18%);
+  --sheet:color-mix(in oklab,var(--surface-1) 96%,var(--accent) 4%);
+  --ink-2:var(--ink-muted);
+  --ink-3:color-mix(in oklab,var(--ink-muted) 78%,var(--surface-0));
+  --rule:color-mix(in oklab,var(--line) 80%,var(--accent) 20%);
+  --rule-2:color-mix(in oklab,var(--line) 60%,var(--line-strong) 40%);
+  --mark:color-mix(in oklab,var(--accent) 50%,transparent);
+  --again-tint:color-mix(in oklab,var(--danger) 12%,var(--surface-1));
+  --info-tint:color-mix(in oklab,var(--info) 12%,var(--surface-1));
+  --shadow:color-mix(in oklab,var(--ink) 35%,transparent);
+  --spring:cubic-bezier(.34,1.45,.64,1);
+}
+html[data-tv-mode="dark"]{--mark:color-mix(in oklab,var(--accent) 38%,transparent)}
+*{box-sizing:border-box}
+html,body{background:var(--paper);color:var(--ink)}
+body{margin:0}
+:focus-visible{outline:2.5px solid var(--brand);outline-offset:3px;border-radius:6px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Chữ ký Transaver: vệt bút highlight */
+.hl{position:relative;z-index:0;white-space:nowrap}
+.hl::before{content:"";position:absolute;z-index:-1;left:-.15em;right:-.2em;top:.55em;bottom:.02em;background:var(--mark);
+  border-radius:.18em .5em .3em .6em;transform:rotate(-1.2deg) skewX(-8deg);transform-origin:left;animation:tv-mark .7s .25s cubic-bezier(.6,.05,.3,1) both}
+@keyframes tv-mark{from{transform:rotate(-1.2deg) skewX(-8deg) scaleX(0)}}
+
+/* Dòng báo dịp */
+.tv-season{background:var(--brand);color:var(--on-brand);font:500 14px/1.4 "Be Vietnam Pro",system-ui,sans-serif;position:relative;z-index:3}
+.tv-season .in{max-width:1200px;margin:auto;padding:8px 32px;display:flex;align-items:center;gap:10px}
+.tv-season b{font-weight:700}
+.tv-season button{margin-left:auto;background:none;border:1px solid color-mix(in oklab,var(--on-brand) 50%,transparent);color:inherit;border-radius:8px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;min-height:32px}
+
+/* Hiệu ứng nền: sau nội dung, không bắt chuột */
+#tv-fx{position:fixed;inset:0;pointer-events:none;z-index:1}
+
+/* Bộ chọn theme của bản xem thử */
+.tv-dock{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;gap:8px;align-items:center;background:var(--surface-1);border:1px solid var(--rule-2);border-radius:14px;padding:8px;box-shadow:0 12px 30px -12px var(--shadow);font-family:"Be Vietnam Pro",system-ui,sans-serif}
+.tv-dock label{font-size:12px;font-weight:600;color:var(--ink-3);padding-left:6px}
+.tv-dock select{appearance:none;-webkit-appearance:none;font:500 14px "Be Vietnam Pro",system-ui,sans-serif;color:var(--ink);background:var(--surface-1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--rule-2);border-radius:9px;padding:8px 36px 8px 12px;cursor:pointer;min-height:40px}
+.tv-dock button{font:600 13px "Be Vietnam Pro",system-ui,sans-serif;min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--rule-2);background:var(--surface-1);color:var(--ink);cursor:pointer}
+.tv-dock a{font-size:12px;color:var(--ink-3);padding:0 6px}
+@media (max-width:560px){.tv-season .in{padding:8px 16px}.tv-dock{left:12px;right:12px}.tv-dock select{flex:1}.tv-dock a{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

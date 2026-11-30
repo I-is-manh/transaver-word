@@ -47,7 +47,7 @@
   const DEFAULT_SETTINGS = {
     sourceLang: AUTO, // A: ngôn ngữ nguồn
     targetLang: 'vi', // B: ngôn ngữ đích
-    showIcon: true, // hiện icon khi bôi đen
+    highlight: true, // gạch chân từ đã lưu khi lướt web (mục 8.4)
   };
 
   const byCode = new Map(LANGUAGES.map((l) => [l.code.toLowerCase(), l]));
@@ -74,19 +74,26 @@
     return String(a).toLowerCase().split('-')[0] === String(b).toLowerCase().split('-')[0];
   }
 
+  /** Chỉ giữ những cài đặt còn được hỗ trợ. */
+  function normalizeSettings(stored) {
+    const {
+      sourceLang = DEFAULT_SETTINGS.sourceLang,
+      targetLang = DEFAULT_SETTINGS.targetLang,
+      highlight = DEFAULT_SETTINGS.highlight,
+    } = stored || {};
+    return { sourceLang, targetLang, highlight };
+  }
+
+  // Đọc/ghi qua TV.storageGet / TV.storageSet (src/config.js): không ném khi extension vừa tải lại
   async function getSettings() {
-    try {
-      const stored = await chrome.storage.sync.get(SETTINGS_KEY);
-      return { ...DEFAULT_SETTINGS, ...(stored[SETTINGS_KEY] || {}) };
-    } catch (_) {
-      return { ...DEFAULT_SETTINGS };
-    }
+    const stored = await root.TV.storageGet('sync', SETTINGS_KEY);
+    return normalizeSettings(stored?.[SETTINGS_KEY]);
   }
 
   async function saveSettings(patch) {
     const current = await getSettings();
     const next = { ...current, ...patch };
-    await chrome.storage.sync.set({ [SETTINGS_KEY]: next });
+    await root.TV.storageSet('sync', { [SETTINGS_KEY]: next });
     return next;
   }
 
@@ -119,6 +126,7 @@
     findLang,
     langName,
     sameLang,
+    normalizeSettings,
     getSettings,
     saveSettings,
     fillSelect,

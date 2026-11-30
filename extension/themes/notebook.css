@@ -1,0 +1,28 @@
+/*
+ * Token "giấy" của nhận diện v2 (docs/brand-v2-design.md mục 3), dẫn xuất từ token theme trong
+ * themes.css. Dùng chung cho popup (link) và shadow root của content script (TV.theme.css() nối sau
+ * themes.css). Đặt trên [data-tv-theme] để tính lại theo theme của phần tử. Không viết mã màu ở đây.
+ */
+[data-tv-theme] {
+  --paper: color-mix(in oklab, var(--surface-0) 90%, var(--accent) 10%);
+  --paper-2: color-mix(in oklab, var(--paper) 82%, var(--line-strong) 18%);
+  --sheet: color-mix(in oklab, var(--surface-1) 96%, var(--accent) 4%);
+  --ink-2: var(--ink-muted);
+  --ink-3: color-mix(in oklab, var(--ink-muted) 78%, var(--surface-0));
+  --rule: color-mix(in oklab, var(--line) 80%, var(--accent) 20%);
+  --rule-2: color-mix(in oklab, var(--line) 60%, var(--line-strong) 40%);
+  --mark: color-mix(in oklab, var(--accent) 50%, transparent);
+  --shadow: color-mix(in oklab, var(--ink) 35%, transparent);
+  --again-tint: color-mix(in oklab, var(--danger) 12%, var(--surface-1));
+  --spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --font-body: 'TW Body', 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'TW Display', 'Fraunces', Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+  [data-tv-theme]:not([data-tv-mode='light']) {
+    --mark: color-mix(in oklab, var(--accent) 38%, transparent);
+  }
+}
+[data-tv-theme][data-tv-mode='dark'] {
+  --mark: color-mix(in oklab, var(--accent) 38%, transparent);
+}

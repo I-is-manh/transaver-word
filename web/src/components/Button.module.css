@@ -1,0 +1,98 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--tv-duration-fast) var(--tv-ease-standard),
+    border-color var(--tv-duration-fast) var(--tv-ease-standard),
+    transform 0.18s var(--spring),
+    box-shadow 0.18s;
+}
+
+/* Nút lớn (CTA trang chủ, ôn tập) */
+.lg {
+  min-height: 54px;
+  padding: 0 24px 0 22px;
+  gap: 10px;
+  font-size: 17px;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.block {
+  width: 100%;
+}
+
+.primary {
+  background: var(--brand);
+  color: var(--on-brand);
+  /* Bóng đặc 4px như mép sổ (brand-v2 mục 4); chừa chỗ để bóng không đè nội dung dưới */
+  margin-bottom: 4px;
+  box-shadow:
+    0 4px 0 var(--brand-strong),
+    0 10px 24px -10px color-mix(in oklab, var(--brand) 55%, transparent);
+}
+.primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 var(--brand-strong),
+    0 14px 28px -10px color-mix(in oklab, var(--brand) 55%, transparent);
+}
+.primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--brand-strong);
+}
+.primary:disabled {
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--brand-strong) 60%, transparent);
+}
+
+.secondary {
+  background: var(--sheet);
+  color: var(--ink);
+  border-color: var(--rule-2);
+}
+.secondary:hover:not(:disabled) {
+  background: var(--brand-tint);
+}
+
+/* Phím tắt trong nút ("Space") */
+.button kbd {
+  font: 600 12px var(--font-body);
+  background: color-mix(in oklab, var(--on-brand) 18%, transparent);
+  border-radius: 5px;
+  padding: 2px 7px;
+  margin-left: 4px;
+}
+
+.ghost {
+  background: transparent;
+  color: var(--ink);
+}
+.ghost:hover:not(:disabled) {
+  background: var(--brand-tint);
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
